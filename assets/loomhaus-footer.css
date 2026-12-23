@@ -1,0 +1,50 @@
+.lh-footer {
+  background: var(--lh-ink);
+  color: var(--lh-white);
+}
+
+.lh-footer__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 24px;
+  padding-block: 40px;
+}
+
+.lh-footer__brand {
+  grid-column: 1 / -1;
+}
+
+.lh-footer .lh-footer__logo {
+  margin-bottom: 12px;
+  color: var(--lh-sand);
+  font: 700 30px/36px var(--lh-font-heading);
+}
+
+.lh-footer__brand,
+.lh-footer__menu {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.lh-footer__menu h2 {
+  color: var(--lh-sand);
+  font: 600 13px/16px var(--lh-font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lh-footer__menu li {
+  margin-top: 8px;
+}
+
+.lh-footer__menu a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 990px) {
+  .lh-footer__inner {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 56px;
+  }
+}

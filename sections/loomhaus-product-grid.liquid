@@ -1,0 +1,72 @@
+{{ 'loomhaus-grid.css' | asset_url | stylesheet_tag }}
+
+<div class="lh-grid lh-container">
+  <div class="lh-grid__header">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="lh-grid__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="lh-heading">{{ section.settings.heading }}</h2>
+    </div>
+    {%- if section.settings.hint != blank -%}
+      <p class="lh-grid__hint">{{ section.settings.hint | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  <ul class="lh-grid__tiles">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign product = block.settings.product
+        assign image = block.settings.image | default: product.featured_image
+        assign variant = product.selected_or_first_available_variant
+      -%}
+      <li class="lh-tile" style="--x: {{ block.settings.x }}%; --y: {{ block.settings.y }}%" {{ block.shopify_attributes }}>
+        {%- if image != blank -%}
+          {{ image | image_url: width: 1000 | image_tag: widths: '400, 600, 800, 1000', sizes: '(min-width: 1440px) 400px, (min-width: 750px) 33vw, 100vw', loading: 'lazy', alt: product.title }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag }}
+        {%- endif -%}
+        {%- if product != blank -%}
+          <button class="lh-tile__hotspot" type="button" data-quick-view="{{ product.url }}" aria-haspopup="dialog" aria-label="Quick view: {{ product.title | escape }}">
+            {%- render 'loomhaus-icon', name: 'plus' -%}
+          </button>
+          <a class="lh-tile__label" href="{{ product.url }}">
+            <span>{{ product.title | escape }}</span>
+            <span>{{ variant.price | money }}</span>
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "name": "LH product grid",
+  "tag": "section",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop the look" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Loomhaus in the wild" },
+    { "type": "text", "id": "hint", "label": "Hint", "default": "Tap the + on any look to shop it." }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Leave empty to use the product image." },
+        { "type": "range", "id": "x", "label": "Hotspot from left", "min": 5, "max": 95, "step": 1, "unit": "%", "default": 52 },
+        { "type": "range", "id": "y", "label": "Hotspot from top", "min": 5, "max": 85, "step": 1, "unit": "%", "default": 30 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LH product grid",
+      "blocks": [{ "type": "tile" }, { "type": "tile" }, { "type": "tile" }, { "type": "tile" }, { "type": "tile" }, { "type": "tile" }]
+    }
+  ]
+}
+{% endschema %}

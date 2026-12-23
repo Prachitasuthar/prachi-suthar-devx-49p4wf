@@ -1,0 +1,99 @@
+{{ 'loomhaus-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign card_product = section.settings.card_product
+  assign hero_image = section.settings.image | default: card_product.featured_image
+  assign hero_alt = hero_image.alt | default: section.settings.heading | strip_html
+-%}
+
+<div class="lh-hero">
+  <div class="lh-container lh-hero__inner">
+    <div class="lh-hero__content">
+      {%- if section.settings.badge != blank -%}
+        <p class="lh-badge lh-hero__badge">{{ section.settings.badge | escape }}</p>
+      {%- endif -%}
+      <h1 class="lh-hero__heading">{{ section.settings.heading }}</h1>
+      {%- if section.settings.text != blank -%}
+        <div class="lh-hero__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a class="lh-button lh-button--dark lh-button--pill lh-button--lift" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+          {{ section.settings.button_label | escape }}
+          {%- render 'loomhaus-icon', name: 'arrow' -%}
+        </a>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <dl class="lh-hero__stats">
+          {%- for block in section.blocks -%}
+            <div class="lh-hero__stat" {{ block.shopify_attributes }}>
+              <dt>{{ block.settings.label | escape }}</dt>
+              <dd>{{ block.settings.value | escape }}</dd>
+            </div>
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+    </div>
+
+    <div class="lh-hero__media">
+      <div class="lh-hero__image">
+        {%- if hero_image != blank -%}
+          {{ hero_image | image_url: width: 1200 | image_tag: widths: '360, 440, 720, 880, 1200', sizes: '(min-width: 990px) 440px, 100vw', loading: 'eager', fetchpriority: 'high', alt: hero_alt }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag }}
+        {%- endif -%}
+      </div>
+      {%- if card_product != blank -%}
+        <a class="lh-hero__card" href="{{ card_product.url }}">
+          {%- if card_product.featured_image != blank -%}
+            {{ card_product.featured_image | image_url: width: 108, height: 108, crop: 'top' | image_tag: widths: '36, 72, 108', sizes: '36px', loading: 'lazy', alt: '' }}
+          {%- endif -%}
+          <span>
+            <strong>{{ card_product.title | escape }}</strong>
+            <small>{{ section.settings.card_text | escape }}</small>
+          </span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "LH hero",
+  "tag": "section",
+  "enabled_on": { "templates": ["index"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "badge", "label": "Badge", "default": "New season  ·  Autumn / Winter" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "The Winter Edit" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Warm layers, honest fabrics and fits that work every day. Discover the pieces our community wears on repeat this season.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "image_picker", "id": "image", "label": "Hero image", "info": "Portrait, at least 880 x 1080 px. Falls back to the floating card product." },
+    { "type": "header", "content": "Floating card" },
+    { "type": "product", "id": "card_product", "label": "Product" },
+    { "type": "text", "id": "card_text", "label": "Text", "default": "Bestseller this week" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "value", "label": "Value", "default": "100%" },
+        { "type": "text", "id": "label", "label": "Label", "default": "organic cotton" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LH hero",
+      "blocks": [
+        { "type": "stat", "settings": { "value": "4.8★", "label": "2,000+ reviews" } },
+        { "type": "stat" },
+        { "type": "stat", "settings": { "value": "30 days", "label": "free returns" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
