@@ -11,6 +11,25 @@ class LoomhausProduct extends HTMLElement {
     this.form.addEventListener('submit', this.#onSubmit);
     this.addEventListener('click', this.#onClick);
     this.#updateAvailability();
+    this.#preloadMedia();
+  }
+
+  disconnectedCallback() {
+    this.mediaObserver?.disconnect();
+  }
+
+  /**
+   * Hidden photos are lazy, so they would only download after a click. Loading
+   * them once the product is on screen keeps the first page load light and
+   * makes every thumbnail, arrow and colour switch instant.
+   */
+  #preloadMedia() {
+    this.mediaObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      this.mediaObserver.disconnect();
+      for (const image of this.querySelectorAll('[data-media] img')) image.loading = 'eager';
+    });
+    this.mediaObserver.observe(this);
   }
 
   /** Chosen values in option order. A dropdown that is still empty gives "". */

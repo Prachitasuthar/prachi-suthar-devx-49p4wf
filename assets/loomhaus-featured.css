@@ -66,10 +66,11 @@
   scrollbar-width: none;
 }
 
+/* 84px as designed. With many photos they shrink a little to fit, then the strip scrolls. */
 .lh-gallery__thumbs button {
-  flex: none;
-  width: 84px;
-  height: 84px;
+  flex: 1 0 64px;
+  max-width: 84px;
+  aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
   border: 0;
