@@ -24,7 +24,7 @@ Everything built for the assignment has the `loomhaus-` prefix. The other files 
 | Offer cards | Metafield `loomhaus.offers` to a list of `loomhaus_offer` |
 | Colour swatches | Metaobject `loomhaus_swatch`, found by its handle (`black`, `white`) |
 
-`setup/store-data.mjs` creates all of it. The commands are at the top of that file.
+This data is edited in the Shopify admin: products, Content > Metaobjects, and Content > Menus.
 
 ## How it works
 
