@@ -6,10 +6,10 @@
  *   shopify store auth --store <store>.myshopify.com --scopes read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_online_store_navigation,write_online_store_navigation,read_discounts,write_discounts
  *   node setup/store-data.mjs <store>.myshopify.com
  *
- * It can be run again: whatever exists already is updated or skipped.
+ * It can be run again: whatever exists already is updated or skipped. It removes nothing.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -18,10 +18,10 @@ if (!/^[a-z0-9-]+\.myshopify\.com$/.test(store || '')) {
   console.error('Usage: node setup/store-data.mjs <store>.myshopify.com');
   process.exit(1);
 }
-const work = mkdtempSync(join(tmpdir(), 'loomhaus-'));
-process.on('exit', () => rmSync(work, { recursive: true, force: true }));
+const work = join(tmpdir(), 'loomhaus-store-data');
+mkdirSync(work, { recursive: true });
 
-/** Runs one Admin API operation through the Shopify CLI. Files avoid shell quoting problems. */
+/** Runs one Admin API request through the Shopify CLI. Files avoid shell quoting problems. */
 function api(query, variables = {}) {
   const [queryFile, variableFile, outputFile] = ['query.graphql', 'variables.json', 'output.json'].map((name) => join(work, name));
   writeFileSync(queryFile, query);
@@ -36,20 +36,41 @@ function api(query, variables = {}) {
   return result.data ?? result;
 }
 
-/** Runs a mutation and stops on user errors, except the "already exists" kind. */
-function mutate(label, query, variables) {
-  const payload = Object.values(api(query, variables))[0];
-  const errors = (payload.userErrors || []).filter((error) => !/taken|exists|in use|unique|already/i.test(`${error.code} ${error.message}`));
-  if (errors.length) throw new Error(`${label}: ${JSON.stringify(errors)}`);
-  console.log(payload.userErrors?.length ? 'exists ' : 'done   ', label);
-  return payload;
-}
+/**
+ * Mutations are queued and sent together as one aliased request, because each
+ * CLI call takes seconds. Returns the payloads in the order they were queued.
+ */
+let queue = [];
+const add = (label, field, args, selection = '') => queue.push({ label, field, args, selection });
 
-const product = (handle) => {
-  const found = api(`query ($handle: String!) { productByIdentifier(identifier: { handle: $handle }) { id variants(first: 50) { nodes { id } } } }`, { handle }).productByIdentifier;
-  if (!found) throw new Error(`Product "${handle}" not found. Import the CSV first.`);
-  return found;
-};
+function send() {
+  const jobs = queue;
+  queue = [];
+  const variables = {};
+  const declarations = [];
+  const fields = jobs.map(({ field, args, selection }, index) => {
+    const list = Object.entries(args).map(([name, [type, value]]) => {
+      variables[`${name}${index}`] = value;
+      declarations.push(`$${name}${index}: ${type}`);
+      return `${name}: $${name}${index}`;
+    });
+    // productUpdate is the one mutation here whose errors have no code.
+    const code = field === 'productUpdate' ? '' : 'code';
+    return `m${index}: ${field}(${list.join(', ')}) { ${selection} userErrors { ${code} message } }`;
+  });
+  const data = api(`mutation (${declarations.join(', ')}) { ${fields.join('\n')} }`, variables);
+
+  const failures = [];
+  const payloads = jobs.map(({ label }, index) => {
+    const payload = data[`m${index}`];
+    const errors = payload.userErrors.filter((error) => !/taken|exists|in use|unique|already/i.test(`${error.code} ${error.message}`));
+    if (errors.length) failures.push(`${label}: ${JSON.stringify(errors)}`);
+    console.log(errors.length ? 'FAILED ' : payload.userErrors.length ? 'exists ' : 'done   ', label);
+    return payload;
+  });
+  if (failures.length) throw new Error(failures.join('\n'));
+  return payloads;
+}
 
 // 1. Metaobject definitions
 const text = (key, name) => ({ key, name, type: 'single_line_text_field' });
@@ -59,80 +80,102 @@ const definitions = {
   loomhaus_offer: ['Offer', 'code', [text('code', 'Discount code'), { key: 'discount_percentage', name: 'Discount %', type: 'number_integer' }, text('description', 'Description')]],
   loomhaus_swatch: ['Colour swatch', 'name', [text('name', 'Colour name'), { key: 'color', name: 'Colour', type: 'color' }]],
 };
-const definitionIds = {};
 for (const [type, [name, displayNameKey, fieldDefinitions]] of Object.entries(definitions)) {
-  mutate(`metaobject definition ${type}`, `mutation ($definition: MetaobjectDefinitionCreateInput!) { metaobjectDefinitionCreate(definition: $definition) { metaobjectDefinition { id } userErrors { code message } } }`, {
-    definition: { type, name, displayNameKey, access: { storefront: 'PUBLIC_READ' }, fieldDefinitions },
+  add(`metaobject definition ${type}`, 'metaobjectDefinitionCreate', {
+    definition: ['MetaobjectDefinitionCreateInput!', { type, name, displayNameKey, access: { storefront: 'PUBLIC_READ' }, fieldDefinitions }],
   });
-  definitionIds[type] = api(`query ($type: String!) { metaobjectDefinitionByType(type: $type) { id } }`, { type }).metaobjectDefinitionByType.id;
 }
+send();
 
-// 2. Metaobject entries
+const found = api(`{
+  ${Object.keys(definitions).map((type) => `${type}: metaobjectDefinitionByType(type: "${type}") { id }`).join('\n')}
+  featured: productByIdentifier(identifier: { handle: "classic-varsity-top" }) { id variants(first: 50) { nodes { id } } }
+  navy: productByIdentifier(identifier: { handle: "navy-sport-jacket" }) { id }
+}`);
+if (!found.featured || !found.navy) throw new Error('Products not found. Import the CSV first.');
+
+// 2. Metaobject entries and product metafield definitions
 const entry = (type, handle, fields) =>
-  mutate(`${type} / ${handle}`, `mutation ($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) { metaobjectUpsert(handle: $handle, metaobject: $metaobject) { metaobject { id } userErrors { code message } } }`, {
-    handle: { type, handle },
-    metaobject: { fields: Object.entries(fields).map(([key, value]) => ({ key, value: String(value) })) },
-  }).metaobject.id;
-
+  add(
+    `${type} / ${handle}`,
+    'metaobjectUpsert',
+    {
+      handle: ['MetaobjectHandleInput!', { type, handle }],
+      metaobject: ['MetaobjectUpsertInput!', { fields: Object.entries(fields).map(([key, value]) => ({ key, value: String(value) })) }],
+    },
+    'metaobject { id }'
+  );
+entry('loomhaus_highlight', 'keeps-its-shape', { title: 'Keeps its shape after 50+ washes', text: 'Heavyweight 320 GSM cotton, tested in our lab.', link_label: 'See test results' });
+entry('loomhaus_size_ribbon', 'most-ordered', { size: 'S', label: 'Most Ordered' });
+entry('loomhaus_size_ribbon', 'best-fit', { size: 'L', label: 'Best Fit' });
+entry('loomhaus_offer', 'loom10', { code: 'LOOM10', discount_percentage: 10, description: 'Use code LOOM10 for 10% off' });
+entry('loomhaus_offer', 'loom15', { code: 'LOOM15', discount_percentage: 15, description: 'Buy 2, code LOOM15 for 15% off' });
 entry('loomhaus_swatch', 'black', { name: 'Black', color: '#1e1e1e' });
 entry('loomhaus_swatch', 'white', { name: 'White', color: '#ffffff' });
-const highlight = entry('loomhaus_highlight', 'keeps-its-shape', { title: 'Keeps its shape after 50+ washes', text: 'Heavyweight 320 GSM cotton, tested in our lab.', link_label: 'See test results' });
-const ribbons = [entry('loomhaus_size_ribbon', 'most-ordered', { size: 'S', label: 'Most Ordered' }), entry('loomhaus_size_ribbon', 'best-fit', { size: 'L', label: 'Best Fit' })];
-const offers = [
-  entry('loomhaus_offer', 'loom10', { code: 'LOOM10', discount_percentage: 10, description: 'Use code LOOM10 for 10% off' }),
-  entry('loomhaus_offer', 'loom15', { code: 'LOOM15', discount_percentage: 15, description: 'Buy 2, code LOOM15 for 15% off' }),
-];
 
-// 3. Product metafield definitions
 const metafieldDefinition = (key, name, type, metaobjectType) =>
-  mutate(`metafield definition loomhaus.${key}`, `mutation ($definition: MetafieldDefinitionInput!) { metafieldDefinitionCreate(definition: $definition) { createdDefinition { id } userErrors { code message } } }`, {
-    definition: { name, namespace: 'loomhaus', key, type, ownerType: 'PRODUCT', pin: true, validations: metaobjectType ? [{ name: 'metaobject_definition_id', value: definitionIds[metaobjectType] }] : [] },
+  add(`metafield definition loomhaus.${key}`, 'metafieldDefinitionCreate', {
+    definition: [
+      'MetafieldDefinitionInput!',
+      { name, namespace: 'loomhaus', key, type, ownerType: 'PRODUCT', pin: true, validations: metaobjectType ? [{ name: 'metaobject_definition_id', value: found[metaobjectType].id }] : [] },
+    ],
   });
 metafieldDefinition('badge', 'Badge', 'single_line_text_field');
 metafieldDefinition('highlight', 'Highlight', 'metaobject_reference', 'loomhaus_highlight');
 metafieldDefinition('size_ribbons', 'Size ribbons', 'list.metaobject_reference', 'loomhaus_size_ribbon');
 metafieldDefinition('offers', 'Offers', 'list.metaobject_reference', 'loomhaus_offer');
 for (const key of ['rating', 'rating_count']) {
-  mutate(`standard metafield reviews.${key}`, `mutation ($key: String!) { standardMetafieldDefinitionEnable(ownerType: PRODUCT, namespace: "reviews", key: $key) { createdDefinition { id } userErrors { code message } } }`, { key });
+  add(`standard metafield reviews.${key}`, 'standardMetafieldDefinitionEnable', {
+    ownerType: ['MetafieldOwnerType!', 'PRODUCT'],
+    namespace: ['String', 'reviews'],
+    key: ['String', key],
+  });
 }
+const [highlight, mostOrdered, bestFit, loom10, loom15] = send().map((payload) => payload.metaobject?.id);
 
-// 4. Product values from Figma
-const featured = product('classic-varsity-top');
-const field = (namespace, key, type, value) => ({ ownerId: featured.id, namespace, key, type, value });
-mutate('Classic Varsity Top metafields', `mutation ($metafields: [MetafieldsSetInput!]!) { metafieldsSet(metafields: $metafields) { metafields { id } userErrors { code message } } }`, {
+// 3. Product values from Figma
+const field = (namespace, key, type, value) => ({ ownerId: found.featured.id, namespace, key, type, value });
+add('Classic Varsity Top metafields', 'metafieldsSet', {
   metafields: [
-    field('loomhaus', 'badge', 'single_line_text_field', 'Loomhaus #1 Everyday Top'),
-    field('loomhaus', 'highlight', 'metaobject_reference', highlight),
-    field('loomhaus', 'size_ribbons', 'list.metaobject_reference', JSON.stringify(ribbons)),
-    field('loomhaus', 'offers', 'list.metaobject_reference', JSON.stringify(offers)),
-    field('reviews', 'rating', 'rating', JSON.stringify({ value: '4.6', scale_min: '1.0', scale_max: '5.0' })),
-    field('reviews', 'rating_count', 'number_integer', '1240'),
+    '[MetafieldsSetInput!]!',
+    [
+      field('loomhaus', 'badge', 'single_line_text_field', 'Loomhaus #1 Everyday Top'),
+      field('loomhaus', 'highlight', 'metaobject_reference', highlight),
+      field('loomhaus', 'size_ribbons', 'list.metaobject_reference', JSON.stringify([mostOrdered, bestFit])),
+      field('loomhaus', 'offers', 'list.metaobject_reference', JSON.stringify([loom10, loom15])),
+      field('reviews', 'rating', 'rating', JSON.stringify({ value: '4.6', scale_min: '1.0', scale_max: '5.0' })),
+      field('reviews', 'rating_count', 'number_integer', '1240'),
+    ],
   ],
 });
-mutate('Classic Varsity Top compare-at price', `mutation ($productId: ID!, $variants: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $productId, variants: $variants) { userErrors { code message } } }`, {
-  productId: featured.id,
-  variants: featured.variants.nodes.map(({ id }) => ({ id, compareAtPrice: '400.00' })),
+add('Classic Varsity Top compare-at price', 'productVariantsBulkUpdate', {
+  productId: ['ID!', found.featured.id],
+  variants: ['[ProductVariantsBulkInput!]!', found.featured.variants.nodes.map(({ id }) => ({ id, compareAtPrice: '400.00' }))],
 });
-mutate('Navy Sports Jacket description', `mutation ($product: ProductUpdateInput!) { productUpdate(product: $product) { userErrors { message } } }`, {
-  product: { id: product('navy-sport-jacket').id, descriptionHtml: '<p>Long-sleeved navy waterproof jacket in thin polyester with a soft mesh inside. Keeps you dry in all weather.</p>' },
+add('Navy Sports Jacket description', 'productUpdate', {
+  product: ['ProductUpdateInput!', { id: found.navy.id, descriptionHtml: '<p>Long-sleeved navy waterproof jacket in thin polyester with a soft mesh inside. Keeps you dry in all weather.</p>' }],
 });
 
-// 5. Footer menus. The CSV has no collections or pages, so change these links in the admin when there are some.
-const menu = (title, handle, links) =>
-  mutate(`menu ${handle}`, `mutation ($title: String!, $handle: String!, $items: [MenuItemCreateInput!]!) { menuCreate(title: $title, handle: $handle, items: $items) { menu { id } userErrors { code message } } }`, {
-    title,
-    handle,
-    items: links.map((label) => ({ title: label, type: 'HTTP', url: title.endsWith('Shop') ? '/collections/all' : '/pages/contact' })),
+// 4. Footer menus. The CSV has no collections or pages, so change these links in the admin when there are some.
+const menu = (title, handle, url, links) =>
+  add(`menu ${handle}`, 'menuCreate', {
+    title: ['String!', title],
+    handle: ['String!', handle],
+    items: ['[MenuItemCreateInput!]!', links.map((label) => ({ title: label, type: 'HTTP', url }))],
   });
-menu('Loomhaus Shop', 'loomhaus-shop', ['Women', 'Men', 'New arrivals', 'Bestsellers']);
-menu('Loomhaus Help', 'loomhaus-help', ['Shipping', 'Returns', 'Size guide', 'Contact us']);
+menu('Loomhaus Shop', 'loomhaus-shop', '/collections/all', ['Women', 'Men', 'New arrivals', 'Bestsellers']);
+menu('Loomhaus Help', 'loomhaus-help', '/pages/contact', ['Shipping', 'Returns', 'Size guide', 'Contact us']);
 
-// 6. Discount codes, so the codes on the offer cards work at checkout
+// 5. Discount codes, so the codes on the offer cards work at checkout
 const discount = (code, percentage, options) =>
-  mutate(`discount ${code}`, `mutation ($discount: DiscountCodeBasicInput!) { discountCodeBasicCreate(basicCodeDiscount: $discount) { codeDiscountNode { id } userErrors { code message } } }`, {
-    discount: { title: code, code, startsAt: new Date().toISOString(), context: { all: 'ALL' }, customerGets: { value: { percentage }, items: { all: true } }, ...options },
+  add(`discount ${code}`, 'discountCodeBasicCreate', {
+    basicCodeDiscount: [
+      'DiscountCodeBasicInput!',
+      { title: code, code, startsAt: new Date().toISOString(), context: { all: 'ALL' }, customerGets: { value: { percentage }, items: { all: true } }, ...options },
+    ],
   });
 discount('LOOM10', 0.1, { appliesOncePerCustomer: true });
 discount('LOOM15', 0.15, { minimumRequirement: { quantity: { greaterThanOrEqualToQuantity: '2' } } });
+send();
 
 console.log('\nStore data is ready.');
