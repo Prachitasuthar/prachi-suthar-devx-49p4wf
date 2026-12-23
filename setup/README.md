@@ -1,0 +1,34 @@
+# Loomhaus homepage
+
+Everything built for the assignment has the `loomhaus-` prefix. The other files are the unchanged Horizon theme, except `layout/theme.liquid`, `templates/index.json`, the header and footer groups, and the added "Loomhaus cart rule" theme settings.
+
+| Part | Section | Styles / script |
+| --- | --- | --- |
+| Announcement bar, header | `loomhaus-announcement`, `loomhaus-header` | `loomhaus-header.css` |
+| Banner, marquee | `loomhaus-hero`, `loomhaus-marquee` | `loomhaus-hero.css` |
+| Product grid | `loomhaus-product-grid` | `loomhaus-grid.css` |
+| Quick view | `loomhaus-quick-view` | `loomhaus-quick-view.css`, `loomhaus-product.js` |
+| Featured product | `loomhaus-featured-product` | `loomhaus-featured.css`, `loomhaus-product.js` |
+| Cart drawer | `loomhaus-cart-drawer` | `loomhaus-cart.css`, `loomhaus-cart.js` |
+| Footer | `loomhaus-footer` | `loomhaus-footer.css` |
+
+## Data model
+
+| Data | Where it lives |
+| --- | --- |
+| Compare-at price, description | Shopify product fields |
+| Rating, review count | Standard metafields `reviews.rating`, `reviews.rating_count` |
+| Badge | Metafield `loomhaus.badge` |
+| Highlight box | Metafield `loomhaus.highlight` to metaobject `loomhaus_highlight` |
+| Size ribbons | Metafield `loomhaus.size_ribbons` to a list of `loomhaus_size_ribbon` |
+| Offer cards | Metafield `loomhaus.offers` to a list of `loomhaus_offer` |
+| Colour swatches | Metaobject `loomhaus_swatch`, found by its handle (`black`, `white`) |
+
+`setup/store-data.mjs` creates all of it. The commands are at the top of that file.
+
+## How it works
+
+- **Cart:** each request to the Cart AJAX API also returns the drawer section's HTML, which replaces the panel. Liquid formats every price.
+- **Auto-add rule:** product, colour and size are in Theme settings > Loomhaus cart rule. The added line has a hidden `_auto_added` property, so it is never confused with the same product added by the shopper. It leaves the cart with the last matching item.
+- **Quick view:** `/products/<handle>?section_id=loomhaus-quick-view` returns the product's popup content.
+- **Variants:** Liquid prints a JSON list with prices, save percentage and offer prices already worked out. The script only swaps text.
