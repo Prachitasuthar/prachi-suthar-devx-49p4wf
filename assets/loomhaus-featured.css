@@ -1,4 +1,5 @@
 .lh-featured {
+  position: relative;
   display: grid;
   gap: 28px;
   padding-block: 48px;
@@ -222,6 +223,8 @@
 }
 
 .lh-featured__color {
+  /* Anchors the hidden radio here. Without it, a click scrolls the page to find the radio. */
+  position: relative;
   display: grid;
   place-items: center;
   width: 39px;

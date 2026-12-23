@@ -108,6 +108,8 @@
 }
 
 .lh-quick__color {
+  /* Anchors the hidden radio here. Without it, a click scrolls the page to find the radio. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 11px;
