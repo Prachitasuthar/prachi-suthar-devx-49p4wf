@@ -10,12 +10,14 @@ class LoomhausProduct extends HTMLElement {
     this.form.addEventListener('change', this.#onChange);
     this.form.addEventListener('submit', this.#onSubmit);
     this.addEventListener('click', this.#onClick);
+    window.addEventListener('pageshow', this.#onPageShow);
     this.#updateAvailability();
     this.#preloadMedia();
   }
 
   disconnectedCallback() {
     this.mediaObserver?.disconnect();
+    window.removeEventListener('pageshow', this.#onPageShow);
   }
 
   /**
@@ -53,9 +55,23 @@ class LoomhausProduct extends HTMLElement {
   }
 
   #onChange = (event) => {
-    if (!event.target.matches('[data-option]')) return;
-    const label = event.target.closest('fieldset')?.querySelector('[data-selected-value]');
-    if (label) label.textContent = event.target.value;
+    if (event.target.matches('[data-option]')) this.#showSelection();
+  };
+
+  /**
+   * After Back (for example from checkout) the browser puts the shopper's old
+   * choice back without a change event, so the rest of the page has to follow.
+   */
+  #onPageShow = () => {
+    const inputs = [...this.form.querySelectorAll('input[data-option]')];
+    if (inputs.some((input) => input.checked !== input.defaultChecked)) this.#showSelection();
+  };
+
+  /** Makes the label, price, photo and buttons match the chosen options. */
+  #showSelection() {
+    for (const label of this.querySelectorAll('[data-selected-value]')) {
+      label.textContent = label.closest('fieldset').querySelector('input:checked')?.value ?? '';
+    }
     this.#showError('');
     this.#updateAvailability();
 
@@ -63,7 +79,7 @@ class LoomhausProduct extends HTMLElement {
     if (!variant) return;
     this.#updatePrices(variant);
     if (variant.mediaId) this.#showMedia(variant.mediaId);
-  };
+  }
 
   #updatePrices(variant) {
     this.#setText('[data-price]', variant.price);
