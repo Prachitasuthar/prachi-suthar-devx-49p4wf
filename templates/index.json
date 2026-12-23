@@ -92,23 +92,23 @@
           "type": "tile",
           "settings": {
             "product": "ocean-blue-shirt",
-            "x": 52,
-            "y": 30
+            "x": 50,
+            "y": 36
           }
         },
         "tile_2": {
           "type": "tile",
           "settings": {
             "product": "olive-green-jacket",
-            "x": 56,
-            "y": 42
+            "x": 50,
+            "y": 36
           }
         },
         "tile_3": {
           "type": "tile",
           "settings": {
             "product": "navy-sport-jacket",
-            "x": 43,
+            "x": 50,
             "y": 36
           }
         },
@@ -116,24 +116,24 @@
           "type": "tile",
           "settings": {
             "product": "striped-silk-blouse",
-            "x": 52,
-            "y": 30
+            "x": 50,
+            "y": 50
           }
         },
         "tile_5": {
           "type": "tile",
           "settings": {
             "product": "led-high-tops",
-            "x": 44,
-            "y": 55
+            "x": 50,
+            "y": 50
           }
         },
         "tile_6": {
           "type": "tile",
           "settings": {
             "product": "striped-skirt-and-top",
-            "x": 52,
-            "y": 68
+            "x": 50,
+            "y": 50
           }
         }
       },
