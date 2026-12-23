@@ -2117,5 +2117,31 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "Loomhaus cart rule",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "When any product in this colour and size is added to the cart, the product below is added too. It is removed again when no matching item is left."
+      },
+      {
+        "type": "product",
+        "id": "loomhaus_rule_product",
+        "label": "Product to add automatically"
+      },
+      {
+        "type": "text",
+        "id": "loomhaus_rule_color",
+        "label": "Colour",
+        "default": "Black"
+      },
+      {
+        "type": "text",
+        "id": "loomhaus_rule_size",
+        "label": "Size",
+        "default": "M"
+      }
+    ]
   }
 ]

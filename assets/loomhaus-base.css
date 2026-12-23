@@ -1,0 +1,267 @@
+/* Loomhaus design tokens and shared parts. All values come from the Figma file. */
+:root {
+  --lh-ink: #292a26;
+  --lh-muted: #706f68;
+  --lh-page: #f6f3ed;
+  --lh-sand: #e4ded3;
+  --lh-line: #d8d2c7;
+  --lh-olive: #777a67;
+  --lh-red: #8b4038;
+  --lh-white: #fff;
+  --lh-overlay: rgb(41 42 38 / 55%);
+  --lh-gutter: 18px;
+  --lh-font-heading: 'Bricolage Grotesque', sans-serif;
+  --lh-font-body: 'Cabin', sans-serif;
+  --lh-font-accent: 'Lilita One', 'Cabin', sans-serif;
+  --lh-ease: 250ms ease;
+}
+
+@media (min-width: 990px) {
+  :root {
+    --lh-gutter: clamp(40px, 6.94vw, 100px);
+  }
+}
+
+.lh-container {
+  width: 100%;
+  max-width: calc(1240px + 2 * var(--lh-gutter));
+  margin-inline: auto;
+  padding-inline: var(--lh-gutter);
+}
+
+/* Reset inside our own sections only, so the theme's other pages stay as they were. */
+[class^='lh-'] :where(p, h1, h2, ul, dl, dd, fieldset),
+[class^='lh-']:where(p, h1, h2, ul, dl, dd, fieldset) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.lh-announcement,
+.lh-header,
+.lh-hero,
+.lh-marquee,
+.lh-grid,
+.lh-featured,
+.lh-footer,
+.lh-cart,
+.lh-quick {
+  color: var(--lh-ink);
+  font-family: var(--lh-font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sections sit edge to edge on the page colour. */
+body:has(.lh-hero) {
+  background: var(--lh-page);
+}
+
+[class^='lh-'] :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+[class^='lh-'] :where(button) {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+[class^='lh-'] [hidden] {
+  display: none;
+}
+
+[class^='lh-'] :where(a, button, select):focus-visible,
+[class^='lh-'] input:focus-visible + span {
+  outline: 2px solid var(--lh-olive);
+  outline-offset: 3px;
+}
+
+.lh-icon {
+  flex: none;
+}
+
+.lh-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lh-heading {
+  font: 800 32px/1.1 var(--lh-font-heading);
+  letter-spacing: -0.01em;
+}
+
+.lh-label {
+  display: block;
+  padding: 0;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lh-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  background: var(--lh-olive);
+  color: var(--lh-white);
+  font-family: var(--lh-font-accent);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.lh-error {
+  color: var(--lh-red);
+  font-size: 14px;
+}
+
+/* Buttons */
+.lh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 45px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 8px;
+  font: 600 14px/1 var(--lh-font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color var(--lh-ease), color var(--lh-ease), transform var(--lh-ease), box-shadow var(--lh-ease);
+}
+
+.lh-button--pill {
+  border-radius: 99px;
+}
+
+.lh-button--block {
+  width: 100%;
+}
+
+[class^='lh-'] .lh-button--dark {
+  background: var(--lh-ink);
+  color: var(--lh-white);
+}
+
+.lh-button--light {
+  background: var(--lh-sand);
+}
+
+.lh-button--outline {
+  border: 1.5px solid var(--lh-ink);
+}
+
+.lh-button .lh-icon--arrow {
+  transition: transform var(--lh-ease);
+}
+
+.lh-button:disabled,
+.lh-button[aria-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .lh-button:not(:disabled):hover .lh-icon--arrow {
+    transform: translateX(6px);
+  }
+
+  .lh-button--lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgb(41 42 38 / 20%);
+  }
+
+  .lh-button--light:hover {
+    background: var(--lh-line);
+  }
+
+  [class^='lh-'] .lh-button--outline:not([aria-disabled]):hover {
+    background: var(--lh-ink);
+    color: var(--lh-white);
+  }
+}
+
+.lh-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Quantity stepper */
+.lh-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  width: 134px;
+  height: 50px;
+  padding: 0 8px;
+  border: 1px solid var(--lh-ink);
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+.lh-stepper button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--lh-sand);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lh-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.lh-stepper--small {
+  width: 71px;
+  height: 29px;
+  padding: 0 3px;
+  border-color: var(--lh-line);
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.lh-stepper--small button {
+  width: 22px;
+  height: 27px;
+  background: none;
+}
+
+.lh-swatch {
+  display: block;
+  border: 1px solid var(--lh-line);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class^='lh-'],
+  [class^='lh-'] * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

@@ -1,0 +1,34 @@
+{% doc %}
+  Prints "true" when a variant should bring the auto-added product into the cart.
+  The product, colour and size come from Theme settings > Loomhaus cart rule.
+  Options are matched by name because the CSV lists Size before Color.
+  The auto-added product never triggers itself.
+
+  @param {object} variant - variant drop
+{% enddoc %}
+{%- liquid
+  assign rule_product = settings.loomhaus_rule_product
+  assign color_ok = false
+  assign size_ok = false
+  if rule_product != blank and variant.product.id != rule_product.id
+    for option in variant.product.options_with_values
+      assign option_index = option.position | minus: 1
+      assign option_name = option.name | downcase
+      assign option_value = variant.options[option_index] | downcase
+      if option_name == 'color' or option_name == 'colour'
+        assign wanted = settings.loomhaus_rule_color | strip | downcase
+        if option_value == wanted
+          assign color_ok = true
+        endif
+      elsif option_name == 'size'
+        assign wanted = settings.loomhaus_rule_size | strip | downcase
+        if option_value == wanted
+          assign size_ok = true
+        endif
+      endif
+    endfor
+  endif
+  if color_ok and size_ok
+    echo 'true'
+  endif
+-%}
