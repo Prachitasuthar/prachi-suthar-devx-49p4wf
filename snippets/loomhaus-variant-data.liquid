@@ -27,15 +27,16 @@
         "id": {{ variant.id }},
         "options": {{ variant.options | json }},
         "available": {{ variant.available }},
-        "price": {{ variant.price | money | json }},
-        "compareAt": {% if save_percent > 0 %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+        "price": "{% render 'loomhaus-price', price: variant.price %}",
+        "compareAt": {% if save_percent > 0 %}"{% render 'loomhaus-price', price: variant.compare_at_price %}"{% else %}null{% endif %},
         "savePercent": {{ save_percent }},
         "mediaId": {{ variant.featured_media.id | json }},
         "trigger": {{ trigger }},
         "offers": [
           {%- for offer in offers -%}
             {%- assign offer_percent = 100 | minus: offer.discount_percentage.value -%}
-            {{ variant.price | times: offer_percent | divided_by: 100.0 | round | money | json }}
+            {%- assign offer_price = variant.price | times: offer_percent | divided_by: 100.0 | round -%}
+            "{% render 'loomhaus-price', price: offer_price %}"
             {%- unless forloop.last -%},{%- endunless -%}
           {%- endfor -%}
         ]

@@ -1,0 +1,11 @@
+{% doc %}
+  Prints a price with the currency symbol, for example ₹321.94.
+  The only place that sets the price format for the Loomhaus sections.
+  The symbol comes from the shopper's currency, so it is never typed in code.
+
+  @param {number} price - amount in the smallest unit, as Shopify gives it (32194)
+
+  @example
+  {% render 'loomhaus-price', price: variant.price %}
+{% enddoc %}
+{{- cart.currency.symbol }}{{ price | money_without_currency -}}

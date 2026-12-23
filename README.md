@@ -28,7 +28,7 @@ This data is edited in the Shopify admin: products, Content > Metaobjects, and C
 
 ## How it works
 
-- **Cart:** each request to the Cart AJAX API also returns the drawer section's HTML, which replaces the panel. Liquid formats every price.
+- **Cart:** each request to the Cart AJAX API also returns the drawer section's HTML, which replaces the panel. Liquid formats every price through one snippet, `loomhaus-price`.
 - **Auto-add rule:** product, colour and size are in Theme settings > Loomhaus cart rule. The added line has a hidden `_auto_added` property, so it is never confused with the same product added by the shopper. It leaves the cart with the last matching item.
 - **Quick view:** `/products/<handle>?section_id=loomhaus-quick-view` returns the product's popup content.
 - **Variants:** Liquid prints a JSON list with prices, save percentage and offer prices already worked out. The script only swaps text.

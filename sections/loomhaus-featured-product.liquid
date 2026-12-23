@@ -94,8 +94,8 @@
       <h2 class="lh-heading lh-featured__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
 
       <div class="lh-featured__prices" aria-live="polite">
-        <span class="lh-featured__price" data-price>{{ variant.price | money }}</span>
-        <s class="lh-featured__compare" data-compare {% if save_percent == 0 %}hidden{% endif %}>{{ variant.compare_at_price | money }}</s>
+        <span class="lh-featured__price" data-price>{% render 'loomhaus-price', price: variant.price %}</span>
+        <s class="lh-featured__compare" data-compare {% if save_percent == 0 %}hidden{% endif %}>{% render 'loomhaus-price', price: variant.compare_at_price %}</s>
         <span class="lh-featured__save" data-save {% if save_percent == 0 %}hidden{% endif %}>Save <span data-save-percent>{{ save_percent }}</span>%</span>
       </div>
       {%- if section.settings.tax_text != blank -%}
@@ -189,10 +189,11 @@
         <ul class="lh-offers">
           {%- for offer in offers -%}
             {%- assign offer_percent = 100 | minus: offer.discount_percentage.value -%}
+            {%- assign offer_price = variant.price | times: offer_percent | divided_by: 100.0 | round -%}
             <li class="lh-offer">
               {%- render 'loomhaus-icon', name: 'percent' -%}
               <div>
-                <p>{{ section.settings.offer_label | escape }} <span data-offer-price>{{ variant.price | times: offer_percent | divided_by: 100.0 | round | money }}</span></p>
+                <p>{{ section.settings.offer_label | escape }} <span data-offer-price>{% render 'loomhaus-price', price: offer_price %}</span></p>
                 <small>{{ offer.description | escape }}</small>
               </div>
               <button type="button" data-copy="{{ offer.code | escape }}" aria-label="Copy code {{ offer.code | escape }}">

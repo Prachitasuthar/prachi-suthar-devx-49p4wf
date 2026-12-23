@@ -100,7 +100,7 @@
                   <button class="lh-line__remove" type="button" data-remove aria-label="Remove {{ line_title }}">Remove</button>
                 </div>
               </div>
-              <p class="lh-line__price">{{ item.final_line_price | money }}</p>
+              <p class="lh-line__price">{% render 'loomhaus-price', price: item.final_line_price %}</p>
             </li>
             {%- endcapture -%}
             {%- if is_auto -%}
@@ -115,7 +115,7 @@
         <div class="lh-cart__footer">
           <p class="lh-cart__subtotal">
             <span>{{ section.settings.subtotal_label | escape }}</span>
-            <span>{{ cart.items_subtotal_price | money }}</span>
+            <span>{% render 'loomhaus-price', price: cart.items_subtotal_price %}</span>
           </p>
           <p class="lh-cart__note">{{ section.settings.note | escape }}</p>
           <form action="{{ routes.cart_url }}" method="post">

@@ -32,7 +32,7 @@
           </button>
           <a class="lh-tile__label" href="{{ product.url }}">
             <span>{{ product.title | escape }}</span>
-            <span>{{ variant.price | money }}</span>
+            <span>{% render 'loomhaus-price', price: variant.price %}</span>
           </a>
         {%- endif -%}
       </li>

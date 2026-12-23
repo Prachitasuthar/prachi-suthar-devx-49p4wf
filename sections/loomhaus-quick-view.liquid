@@ -34,7 +34,7 @@
 
           <form class="lh-quick__content" data-product-form novalidate>
             <h2 class="lh-quick__title">{{ product.title | escape }}</h2>
-            <p class="lh-quick__price" data-price aria-live="polite">{{ variant.price | money }}</p>
+            <p class="lh-quick__price" data-price aria-live="polite">{% render 'loomhaus-price', price: variant.price %}</p>
             {%- if product.description != blank -%}
               <div class="lh-quick__description">{{ product.description }}</div>
             {%- endif -%}
