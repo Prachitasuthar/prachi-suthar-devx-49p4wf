@@ -1,0 +1,24 @@
+{%- comment -%}
+  Intended for blocks and sections that provide values for all the referenced settings.
+
+  <div class="spacing-style" style="{%  render 'spacing-padding', settings: section.settings %}">
+
+   Accepts:
+      settings: {block.settings || section.settings}
+{%- endcomment -%}
+{%- liquid
+  assign keys = 'padding-block-start,padding-block-end,padding-inline-start,padding-inline-end' | split: ','
+
+  for key in keys
+    assign value = settings[key]
+
+    # Blank and 0 both fall back to the .spacing-style default of 0px
+    if value != blank and value != 0
+      echo '--'
+      echo key
+      echo ': '
+      echo value
+      echo 'px;'
+    endif
+  endfor
+-%}
