@@ -5,9 +5,10 @@
 
 .lh-footer__inner {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px 24px;
-  padding-block: 40px;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 32px 80px;
+  padding-block: 40px 56px;
 }
 
 .lh-footer__brand {

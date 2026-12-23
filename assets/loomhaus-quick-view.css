@@ -100,7 +100,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 12px !important;
+  margin-top: 12px;
 }
 
 .lh-quick__colors .lh-label {

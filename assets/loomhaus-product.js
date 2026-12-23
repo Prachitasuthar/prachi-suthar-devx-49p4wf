@@ -80,9 +80,13 @@ class LoomhausProduct extends HTMLElement {
 
     const buyNow = this.querySelector('[data-buy-now]');
     if (!buyNow) return;
-    buyNow.toggleAttribute('aria-disabled', soldOut);
-    if (soldOut || !variant) buyNow.removeAttribute('href');
-    else buyNow.href = `${buyNow.dataset.base}/${variant.id}:${this.quantity}`;
+    if (variant?.available) {
+      buyNow.href = `${buyNow.dataset.base}/${variant.id}:${this.quantity}`;
+      buyNow.removeAttribute('aria-disabled');
+    } else {
+      buyNow.removeAttribute('href');
+      buyNow.setAttribute('aria-disabled', 'true');
+    }
   }
 
   #onSubmit = async (event) => {
@@ -129,8 +133,11 @@ class LoomhausProduct extends HTMLElement {
     for (const slide of this.querySelectorAll('[data-media]')) slide.hidden = slide !== target;
     for (const thumb of this.querySelectorAll('[data-thumb]')) {
       const isCurrent = thumb.dataset.thumb === String(id);
-      thumb.toggleAttribute('aria-current', isCurrent);
-      if (!isCurrent) continue;
+      if (!isCurrent) {
+        thumb.removeAttribute('aria-current');
+        continue;
+      }
+      thumb.setAttribute('aria-current', 'true');
       // Scroll the strip only. scrollIntoView could also move the page.
       const strip = thumb.parentElement;
       strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: 'smooth' });

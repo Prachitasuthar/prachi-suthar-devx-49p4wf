@@ -22,7 +22,7 @@
       -%}
       <li class="lh-tile" style="--x: {{ block.settings.x }}%; --y: {{ block.settings.y }}%" {{ block.shopify_attributes }}>
         {%- if image != blank -%}
-          {{ image | image_url: width: 1000 | image_tag: widths: '400, 600, 800, 1000', sizes: '(min-width: 1440px) 400px, (min-width: 750px) 33vw, 100vw', loading: 'lazy', alt: product.title }}
+          {{ image | image_url: width: 1000 | image_tag: widths: '400, 600, 800, 1000', sizes: '(min-width: 1440px) 400px, (min-width: 750px) 33vw, 50vw', loading: 'lazy', alt: product.title }}
         {%- else -%}
           {{ 'product-1' | placeholder_svg_tag }}
         {%- endif -%}

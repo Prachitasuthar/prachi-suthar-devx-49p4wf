@@ -121,7 +121,7 @@
 }
 
 .lh-line__variant {
-  margin-top: 3px !important;
+  margin-top: 3px;
   color: var(--lh-muted);
   font-size: 13px;
   line-height: 20px;

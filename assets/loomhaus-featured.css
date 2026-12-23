@@ -58,7 +58,7 @@
 
 .lh-gallery__thumbs {
   position: relative;
-  display: flex;
+  display: none;
   gap: 12px;
   margin-top: 16px;
   overflow-x: auto;
@@ -100,12 +100,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .lh-featured__badge {
   height: 26px;
-  padding: 0 12px !important;
+  padding: 0 12px;
   letter-spacing: 0.02em;
 }
 
@@ -212,11 +213,10 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0 7px;
-  margin-top: 18px !important;
+  margin-top: 18px;
 }
 
 .lh-featured__colors .lh-label {
-  float: left;
   width: 100%;
   margin-bottom: 8px;
 }
@@ -247,7 +247,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 96px));
   gap: 12px;
-  margin-top: 18px !important;
+  margin-top: 18px;
 }
 
 .lh-featured__sizes .lh-label {
@@ -305,11 +305,13 @@
 
 .lh-featured__buy {
   display: flex;
-  gap: 17px;
+  gap: 12px;
   margin: 20px 0 12px;
 }
 
 .lh-featured__buy .lh-button {
+  min-width: 0;
+  padding: 0 12px;
   height: 50px;
 }
 
@@ -325,7 +327,7 @@
 .lh-offers {
   display: grid;
   gap: 12px;
-  margin-top: 21px !important;
+  margin-top: 21px;
 }
 
 .lh-offer {
@@ -352,6 +354,7 @@
 }
 
 .lh-offer button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 32px;
@@ -378,6 +381,14 @@
 }
 
 @media (min-width: 750px) {
+  .lh-gallery__thumbs {
+    display: flex;
+  }
+
+  .lh-featured__buy {
+    gap: 17px;
+  }
+
   .lh-offers {
     grid-template-columns: 1fr 1fr;
     gap: 16px;

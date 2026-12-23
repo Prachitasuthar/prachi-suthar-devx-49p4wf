@@ -5,7 +5,7 @@
 .lh-grid__header {
   display: grid;
   gap: 8px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .lh-grid .lh-grid__eyebrow {
@@ -17,19 +17,21 @@
 }
 
 .lh-grid__hint {
+  display: none;
   color: var(--lh-muted);
 }
 
 .lh-grid__tiles {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .lh-tile {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 400 / 480;
-  border-radius: 20px;
+  aspect-ratio: 171 / 220;
+  border-radius: 16px;
   background: var(--lh-sand);
 }
 
@@ -57,28 +59,19 @@
   transition: background-color var(--lh-ease), color var(--lh-ease), transform var(--lh-ease);
 }
 
-/* Keeps the round button from the design but gives fingers a 44px target. */
-.lh-tile__hotspot::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
 .lh-tile__label {
   position: absolute;
-  bottom: 16px;
-  left: 16px;
+  bottom: 10px;
+  left: 10px;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100% - 32px);
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 99px;
+  flex-direction: column;
+  max-width: calc(100% - 20px);
+  padding: 5px 10px;
+  border-radius: 12px;
   background: var(--lh-white);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 15px;
 }
 
 @media (hover: hover) {
@@ -95,14 +88,37 @@
 
 @media (min-width: 750px) {
   .lh-grid__tiles {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
+  }
+
+  .lh-tile {
+    aspect-ratio: 400 / 480;
+    border-radius: 20px;
   }
 }
 
 @media (min-width: 990px) {
   .lh-grid {
     padding-block: 96px;
+  }
+
+  .lh-grid__hint {
+    display: block;
+  }
+
+  .lh-tile__label {
+    bottom: 16px;
+    left: 16px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 32px);
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 99px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .lh-grid__header {

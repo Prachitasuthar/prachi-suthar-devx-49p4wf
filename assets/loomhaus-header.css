@@ -13,6 +13,13 @@
   text-align: center;
 }
 
+/* Phones have room for one line, so they show the first message. */
+@media (max-width: 749px) {
+  .lh-announcement > :not(:first-child) {
+    display: none;
+  }
+}
+
 .lh-announcement .lh-icon {
   width: 11px;
   height: 11px;
