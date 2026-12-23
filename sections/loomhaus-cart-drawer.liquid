@@ -1,0 +1,146 @@
+{%- comment -%}
+  Rendered once from layout/theme.liquid. After every cart change the Cart AJAX
+  API returns this section's fresh HTML and loomhaus-cart.js swaps the panel.
+
+  Each line carries the facts the script needs for the auto-add rule:
+    data-trigger  the line matches the rule (Black and M by default)
+    data-auto     the line was added by the rule, not by the shopper
+{%- endcomment -%}
+{{ 'loomhaus-cart.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign rule_product = settings.loomhaus_rule_product
+  assign rule_color = settings.loomhaus_rule_color | strip | downcase
+  assign rule_size = settings.loomhaus_rule_size | strip | downcase
+  assign rule_variant_id = ''
+  for variant in rule_product.variants
+    assign has_color = false
+    assign has_size = false
+    for option in variant.options
+      assign option_value = option | downcase
+      if option_value == rule_color
+        assign has_color = true
+      elsif option_value == rule_size
+        assign has_size = true
+      endif
+    endfor
+    if has_color and has_size and variant.available
+      assign rule_variant_id = variant.id
+      break
+    endif
+  endfor
+-%}
+
+<loomhaus-cart
+  data-section="{{ section.id }}"
+  data-root="{{ routes.root_url }}"
+  data-rule-variant="{{ rule_variant_id }}"
+>
+  <dialog class="lh-cart" aria-labelledby="LoomhausCartTitle">
+    <div class="lh-cart__panel" data-cart-panel data-count="{{ cart.item_count }}">
+      <div class="lh-cart__header">
+        <h2 id="LoomhausCartTitle">{{ section.settings.heading | escape }} ({{ cart.item_count }})</h2>
+        <button class="lh-close" type="button" data-close aria-label="Close cart">
+          {%- render 'loomhaus-icon', name: 'close' -%}
+        </button>
+      </div>
+
+      <p class="lh-cart__error" role="alert" data-cart-error hidden></p>
+
+      {%- if cart.item_count == 0 -%}
+        <p class="lh-cart__empty">{{ section.settings.empty_text | escape }}</p>
+      {%- else -%}
+        <ul class="lh-cart__lines">
+          {%- comment -%} Shopify puts the newest line first. The auto-added line is held back and shown last. {%- endcomment -%}
+          {%- assign auto_lines = '' -%}
+          {%- for item in cart.items -%}
+            {%- liquid
+              assign is_auto = false
+              assign is_trigger = false
+              if item.properties._auto_added
+                assign is_auto = true
+              else
+                capture rule_match
+                  render 'loomhaus-rule-match', variant: item.variant
+                endcapture
+                assign rule_match = rule_match | strip
+                if rule_match == 'true'
+                  assign is_trigger = true
+                endif
+              endif
+              assign line_title = item.product.title | escape
+            -%}
+            {%- capture line_html -%}
+            <li
+              class="lh-line"
+              data-key="{{ item.key }}"
+              data-quantity="{{ item.quantity }}"
+              {% if is_auto %}data-auto{% endif %}
+              {% if is_trigger %}data-trigger{% endif %}
+            >
+              <a class="lh-line__image" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                {%- if item.image != blank -%}
+                  {{ item.image | image_url: width: 240 | image_tag: widths: '80, 160, 240', sizes: '80px', loading: 'lazy', alt: '' }}
+                {%- endif -%}
+              </a>
+              <div class="lh-line__info">
+                {%- if is_auto -%}
+                  <span class="lh-line__tag">{{ section.settings.auto_label | escape }}</span>
+                {%- endif -%}
+                <a class="lh-line__title" href="{{ item.url }}">{{ line_title }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="lh-line__variant">{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+                <div class="lh-line__controls">
+                  <div class="lh-stepper lh-stepper--small" role="group" aria-label="Quantity of {{ line_title }}">
+                    <button type="button" data-step="-1" aria-label="Decrease quantity" {% if is_auto %}disabled{% endif %}>&minus;</button>
+                    <span aria-live="polite">{{ item.quantity }}</span>
+                    <button type="button" data-step="1" aria-label="Increase quantity" {% if is_auto %}disabled{% endif %}>+</button>
+                  </div>
+                  <button class="lh-line__remove" type="button" data-remove aria-label="Remove {{ line_title }}">Remove</button>
+                </div>
+              </div>
+              <p class="lh-line__price">{{ item.final_line_price | money }}</p>
+            </li>
+            {%- endcapture -%}
+            {%- if is_auto -%}
+              {%- assign auto_lines = auto_lines | append: line_html -%}
+            {%- else -%}
+              {{- line_html -}}
+            {%- endif -%}
+          {%- endfor -%}
+          {{- auto_lines -}}
+        </ul>
+
+        <div class="lh-cart__footer">
+          <p class="lh-cart__subtotal">
+            <span>{{ section.settings.subtotal_label | escape }}</span>
+            <span>{{ cart.items_subtotal_price | money }}</span>
+          </p>
+          <p class="lh-cart__note">{{ section.settings.note | escape }}</p>
+          <form action="{{ routes.cart_url }}" method="post">
+            <button class="lh-button lh-button--dark lh-button--block" type="submit" name="checkout">
+              {{ section.settings.checkout_label | escape }}
+              {%- render 'loomhaus-icon', name: 'arrow' -%}
+            </button>
+          </form>
+        </div>
+      {%- endif -%}
+    </div>
+  </dialog>
+</loomhaus-cart>
+
+{% schema %}
+{
+  "name": "LH cart drawer",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your cart" },
+    { "type": "text", "id": "empty_text", "label": "Empty cart text", "default": "Your cart is empty." },
+    { "type": "text", "id": "auto_label", "label": "Auto-added tag", "default": "Auto-added" },
+    { "type": "text", "id": "subtotal_label", "label": "Subtotal label", "default": "Subtotal" },
+    { "type": "text", "id": "note", "label": "Note", "default": "Taxes included. Shipping calculated at checkout." },
+    { "type": "text", "id": "checkout_label", "label": "Checkout label", "default": "Checkout" },
+    { "type": "paragraph", "content": "The auto-add rule is in Theme settings > Loomhaus cart rule." }
+  ]
+}
+{% endschema %}
