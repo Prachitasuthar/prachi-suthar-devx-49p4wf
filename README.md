@@ -34,3 +34,10 @@ This data is edited in the Shopify admin: products, Content > Metaobjects, and C
 - **First variant:** `loomhaus-start-variant` picks the variant shown first, so the photo fits the name: a colour in the title (Floral **White** Top) wins. The banner takes its photo, name, colour and price from one product.
 - **Gallery:** the featured product shows one photo per colour. The section's "Photos" setting can show every photo instead.
 - **Variants:** Liquid prints a JSON list with prices, save percentage and offer prices already worked out. The script only swaps text.
+
+## Setup scripts
+
+The theme does not use these. They filled the store once, through the Shopify CLI, and hold no passwords or keys.
+
+1. `setup/import-products.mjs` creates the products from the CSV and skips any that already exist.
+2. `setup/store-data.mjs` adds what the CSV does not have: metafields, metaobjects, compare-at price, footer menus and discount codes.
