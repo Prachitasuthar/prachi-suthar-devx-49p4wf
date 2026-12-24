@@ -10,7 +10,13 @@
   <dialog class="lh-quick" aria-label="Quick view">
     <div class="lh-quick__panel" data-quick-panel>
       {%- if product != blank -%}
-        {%- assign variant = product.selected_or_first_available_variant -%}
+        {%- liquid
+          capture start_index
+            render 'loomhaus-start-variant', product: product
+          endcapture
+          assign start_index = start_index | strip | plus: 0
+          assign variant = product.variants[start_index]
+        -%}
         <loomhaus-product class="lh-quick__product">
           <div class="lh-quick__image">
             {%- for media in product.media -%}
@@ -43,11 +49,12 @@
             {%- for option in product.options_with_values -%}
               {%- assign option_name = option.name | downcase -%}
               {%- if option_name == 'color' or option_name == 'colour' -%}
+                {%- assign option_index = option.position | minus: 1 -%}
                 <fieldset class="lh-quick__colors">
                   <legend class="lh-label">{{ option.name | escape }}</legend>
                   {%- for value in option.values -%}
                     <label class="lh-quick__color">
-                      <input class="lh-visually-hidden" type="radio" name="{{ option.name | escape }}" value="{{ value.name | escape }}" data-option="{{ option.position }}" {% if value.name == option.selected_value or option.selected_value == blank and forloop.first %}checked{% endif %}>
+                      <input class="lh-visually-hidden" type="radio" name="{{ option.name | escape }}" value="{{ value.name | escape }}" data-option="{{ option.position }}" {% if value.name == variant.options[option_index] %}checked{% endif %}>
                       <span class="lh-swatch" style="--swatch: {% render 'loomhaus-swatch-color', value: value %}"></span>
                       {{ value.name | escape }}
                     </label>

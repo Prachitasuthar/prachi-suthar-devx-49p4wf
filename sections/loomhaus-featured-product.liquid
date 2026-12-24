@@ -24,21 +24,11 @@
     assign rating = product.metafields.reviews.rating.value
     assign rating_count = product.metafields.reviews.rating_count.value
 
-    comment
-      Start on the size from the section settings when that variant is available,
-      unless the link already names a variant (/products/...?variant=123).
-    endcomment
-    assign variant = product.selected_or_first_available_variant
-    assign start_size = section.settings.start_size | strip | downcase
-    if start_size != blank and product.selected_variant == blank
-      for candidate in product.variants
-        assign candidate_options = candidate.options | join: '|' | downcase | split: '|'
-        if candidate.available and candidate_options contains start_size
-          assign variant = candidate
-          break
-        endif
-      endfor
-    endif
+    capture start_index
+      render 'loomhaus-start-variant', product: product, size: section.settings.start_size
+    endcapture
+    assign start_index = start_index | strip | plus: 0
+    assign variant = product.variants[start_index]
 
     assign save_percent = 0
     if variant.compare_at_price > variant.price

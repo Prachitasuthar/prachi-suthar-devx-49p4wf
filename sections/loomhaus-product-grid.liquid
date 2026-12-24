@@ -17,8 +17,12 @@
     {%- for block in section.blocks -%}
       {%- liquid
         assign product = block.settings.product
-        assign image = block.settings.image | default: product.featured_image
-        assign variant = product.selected_or_first_available_variant
+        capture start_index
+          render 'loomhaus-start-variant', product: product
+        endcapture
+        assign start_index = start_index | strip | plus: 0
+        assign variant = product.variants[start_index]
+        assign image = block.settings.image | default: variant.featured_media | default: product.featured_image
       -%}
       <li class="lh-tile" style="--x: {{ block.settings.x }}%; --y: {{ block.settings.y }}%" {{ block.shopify_attributes }}>
         {%- if image != blank -%}

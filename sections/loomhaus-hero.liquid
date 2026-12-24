@@ -1,8 +1,18 @@
+{%- comment -%}
+  The photo, name, colour and price all come from the one product picked under
+  "Floating card", so they always match. Pick another product and all follow.
+{%- endcomment -%}
 {{ 'loomhaus-hero.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
   assign card_product = section.settings.card_product
-  assign hero_image = section.settings.image | default: card_product.featured_image
+  capture start_index
+    render 'loomhaus-start-variant', product: card_product
+  endcapture
+  assign start_index = start_index | strip | plus: 0
+  assign card_variant = card_product.variants[start_index]
+  assign card_image = card_variant.featured_media | default: card_product.featured_image
+  assign hero_image = section.settings.image | default: card_image
   assign hero_alt = hero_image.alt | default: section.settings.heading | strip_html
 -%}
 
@@ -45,12 +55,23 @@
       </div>
       {%- if card_product != blank -%}
         <a class="lh-hero__card" href="{{ card_product.url }}">
-          {%- if card_product.featured_image != blank -%}
-            {{ card_product.featured_image | image_url: width: 108, height: 108, crop: 'top' | image_tag: widths: '36, 72, 108', sizes: '36px', loading: 'lazy', alt: '' }}
+          {%- if card_image != blank -%}
+            {{ card_image | image_url: width: 108, height: 108, crop: 'top' | image_tag: widths: '36, 72, 108', sizes: '36px', loading: 'lazy', alt: '' }}
           {%- endif -%}
           <span>
             <strong>{{ card_product.title | escape }}</strong>
-            <small>{{ section.settings.card_text | escape }}</small>
+            <small>
+              {%- if section.settings.card_text != blank -%}
+                {{- section.settings.card_text | escape -}}
+              {%- else -%}
+                {%- for option in card_product.options_with_values -%}
+                  {%- assign option_name = option.name | downcase -%}
+                  {%- if option_name == 'color' or option_name == 'colour' -%}
+                    {{- card_variant.options[forloop.index0] | escape }} &middot; {% endif -%}
+                {%- endfor -%}
+                {%- render 'loomhaus-price', price: card_variant.price -%}
+              {%- endif -%}
+            </small>
           </span>
         </a>
       {%- endif -%}
@@ -70,10 +91,10 @@
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Warm layers, honest fabrics and fits that work every day. Discover the pieces our community wears on repeat this season.</p>" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
     { "type": "url", "id": "button_link", "label": "Button link" },
-    { "type": "image_picker", "id": "image", "label": "Hero image", "info": "Portrait, at least 880 x 1080 px. Falls back to the floating card product." },
+    { "type": "image_picker", "id": "image", "label": "Hero image", "info": "Leave empty to show the photo of the floating card product, so photo and name always match." },
     { "type": "header", "content": "Floating card" },
     { "type": "product", "id": "card_product", "label": "Product" },
-    { "type": "text", "id": "card_text", "label": "Text", "default": "Bestseller this week" }
+    { "type": "text", "id": "card_text", "label": "Text", "info": "Leave empty to show the colour and price of the product." }
   ],
   "blocks": [
     {
