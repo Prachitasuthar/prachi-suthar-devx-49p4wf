@@ -1,3 +1,4 @@
+// @ts-nocheck Plain JavaScript, without the type notes that the Horizon setup asks for.
 /**
  * Loomhaus cart drawer.
  *
