@@ -57,7 +57,7 @@
 }
 
 /* Sections sit edge to edge on the page colour. */
-body:has(.lh-hero) {
+body:has(.lh-hero, .lh-featured) {
   background: var(--lh-page);
 }
 
@@ -104,6 +104,7 @@ body:has(.lh-hero) {
   display: block;
   padding: 0;
   font-size: 13px;
+  font-weight: 500;
   line-height: 20px;
   letter-spacing: 0.04em;
   text-transform: uppercase;

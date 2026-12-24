@@ -1,10 +1,18 @@
 {%- comment -%}
+  Used on the homepage (product picked in the settings) and as the main section
+  of the product page (no product picked, so it shows the page's own product).
   Product data that the CSV does not have comes from metafields (namespace
   "loomhaus") and metaobjects. See README.md for the full model.
 {%- endcomment -%}
 {{ 'loomhaus-featured.css' | asset_url | stylesheet_tag }}
 
-{%- assign product = section.settings.product -%}
+{%- liquid
+  assign is_product_page = false
+  if section.settings.product == blank and request.page_type == 'product'
+    assign is_product_page = true
+  endif
+  assign product = section.settings.product | default: product
+-%}
 {%- if product == blank -%}
   <p class="lh-container lh-featured__placeholder">Choose a product in the section settings.</p>
 {%- else -%}
@@ -17,11 +25,12 @@
     assign rating_count = product.metafields.reviews.rating_count.value
 
     comment
-      Start on the size from the section settings when that variant is available.
+      Start on the size from the section settings when that variant is available,
+      unless the link already names a variant (/products/...?variant=123).
     endcomment
     assign variant = product.selected_or_first_available_variant
     assign start_size = section.settings.start_size | strip | downcase
-    if start_size != blank
+    if start_size != blank and product.selected_variant == blank
       for candidate in product.variants
         assign candidate_options = candidate.options | join: '|' | downcase | split: '|'
         if candidate.available and candidate_options contains start_size
@@ -37,6 +46,33 @@
     endif
 
     comment
+      The gallery shows one photo per colour. A product without variant photos,
+      or the "All product photos" setting, shows every photo.
+    endcomment
+    assign variant_photos = ','
+    if section.settings.photos == 'variants'
+      for item in product.variants
+        if item.featured_media
+          assign variant_photos = variant_photos | append: item.featured_media.id | append: ','
+        endif
+      endfor
+    endif
+    assign photos = ','
+    for media in product.media
+      assign photo_key = media.id | prepend: ',' | append: ','
+      if media.media_type == 'image'
+        if variant_photos == ',' or variant_photos contains photo_key
+          assign photos = photos | append: media.id | append: ','
+        endif
+      endif
+    endfor
+    assign photo_count = photos | split: ',' | size | minus: 1
+    assign first_loading = 'lazy'
+    if section.index == 1
+      assign first_loading = 'eager'
+    endif
+
+    comment
       1240 -> 1,240
     endcomment
     assign count_text = rating_count | append: ''
@@ -46,17 +82,32 @@
     endif
   -%}
 
-  <loomhaus-product class="lh-featured lh-container">
+  {%- if is_product_page -%}
+    <script type="application/ld+json">
+      {{ product | structured_data }}
+    </script>
+  {%- endif -%}
+
+  <loomhaus-product class="lh-featured lh-container" {% if is_product_page %}data-update-url{% endif %}>
     <div class="lh-gallery" role="group" aria-label="{{ product.title | escape }}">
       <div class="lh-gallery__main">
         {%- for media in product.media -%}
-          {%- if media.media_type == 'image' -%}
-            <div data-media="{{ media.id }}" {% unless media.id == variant.featured_media.id or variant.featured_media == blank and forloop.first %}hidden{% endunless %}>
-              {{ media | image_url: width: 1240 | image_tag: widths: '350, 620, 930, 1240', sizes: '(min-width: 990px) 620px, 100vw', loading: 'lazy', alt: media.alt }}
+          {%- assign photo_key = media.id | prepend: ',' | append: ',' -%}
+          {%- if photos contains photo_key -%}
+            {%- liquid
+              assign is_current = false
+              assign photo_loading = 'lazy'
+              if media.id == variant.featured_media.id or variant.featured_media == blank and forloop.first
+                assign is_current = true
+                assign photo_loading = first_loading
+              endif
+            -%}
+            <div data-media="{{ media.id }}" {% unless is_current %}hidden{% endunless %}>
+              {{ media | image_url: width: 1240 | image_tag: widths: '350, 620, 930, 1240', sizes: '(min-width: 990px) 620px, 100vw', loading: photo_loading, alt: media.alt }}
             </div>
           {%- endif -%}
         {%- endfor -%}
-        {%- if product.media.size > 1 -%}
+        {%- if photo_count > 1 -%}
           <button class="lh-gallery__arrow lh-gallery__arrow--prev" type="button" data-slide="-1" aria-label="Previous image">
             {%- render 'loomhaus-icon', name: 'chevron-left' -%}
           </button>
@@ -67,7 +118,8 @@
       </div>
       <div class="lh-gallery__thumbs">
         {%- for media in product.media -%}
-          {%- if media.media_type == 'image' -%}
+          {%- assign photo_key = media.id | prepend: ',' | append: ',' -%}
+          {%- if photos contains photo_key -%}
             <button type="button" data-thumb="{{ media.id }}" aria-label="Show image {{ forloop.index }}" {% if media.id == variant.featured_media.id or variant.featured_media == blank and forloop.first %}aria-current="true"{% endif %}>
               {{ media | image_url: width: 252 | image_tag: widths: '84, 168, 252', sizes: '84px', loading: 'lazy', alt: '' }}
             </button>
@@ -77,21 +129,27 @@
     </div>
 
     <form class="lh-featured__info" data-product-form novalidate>
-      <div class="lh-featured__top">
-        {%- if fields.badge != blank -%}
-          <p class="lh-badge lh-featured__badge">{{ fields.badge | escape }}</p>
-        {%- endif -%}
-        {%- if rating != blank -%}
-          <p class="lh-featured__rating">
-            {%- render 'loomhaus-icon', name: 'star' -%}
-            <span class="lh-visually-hidden">Rated</span>
-            <strong>{{ rating.rating }}</strong>
-            {%- if rating_count != blank %} <span>({{ count_text }}+ Reviews)</span>{% endif -%}
-          </p>
-        {%- endif -%}
-      </div>
+      {%- if fields.badge != blank or rating != blank -%}
+        <div class="lh-featured__top">
+          {%- if fields.badge != blank -%}
+            <p class="lh-badge lh-featured__badge">{{ fields.badge | escape }}</p>
+          {%- endif -%}
+          {%- if rating != blank -%}
+            <p class="lh-featured__rating">
+              {%- render 'loomhaus-icon', name: 'star' -%}
+              <span class="lh-visually-hidden">Rated</span>
+              <strong>{{ rating.rating }}</strong>
+              {%- if rating_count != blank %} <span>({{ count_text }}+ Reviews)</span>{% endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
 
-      <h2 class="lh-heading lh-featured__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
+      {%- if is_product_page -%}
+        <h1 class="lh-heading lh-featured__title">{{ product.title | escape }}</h1>
+      {%- else -%}
+        <h2 class="lh-heading lh-featured__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
+      {%- endif -%}
 
       <div class="lh-featured__prices" aria-live="polite">
         <span class="lh-featured__price" data-price>{% render 'loomhaus-price', price: variant.price %}</span>
@@ -100,6 +158,10 @@
       </div>
       {%- if section.settings.tax_text != blank -%}
         <p class="lh-featured__tax">{{ section.settings.tax_text | escape }}</p>
+      {%- endif -%}
+
+      {%- if is_product_page and product.description != blank -%}
+        <div class="lh-featured__description">{{ product.description }}</div>
       {%- endif -%}
 
       {%- if highlight != blank -%}
@@ -215,7 +277,17 @@
   "name": "LH featured product",
   "tag": "section",
   "settings": [
-    { "type": "product", "id": "product", "label": "Product", "info": "Badge, rating, highlight, ribbons and offers come from the product's metafields." },
+    { "type": "product", "id": "product", "label": "Product", "info": "Leave empty on the product page. Badge, rating, highlight, ribbons and offers come from the product's metafields." },
+    {
+      "type": "select",
+      "id": "photos",
+      "label": "Photos",
+      "options": [
+        { "value": "variants", "label": "One per colour" },
+        { "value": "all", "label": "All product photos" }
+      ],
+      "default": "variants"
+    },
     { "type": "text", "id": "start_size", "label": "Size selected at first", "default": "M" },
     { "type": "text", "id": "tax_text", "label": "Text under the price", "default": "MRP inclusive of all taxes" },
     { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to cart" },

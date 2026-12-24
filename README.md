@@ -1,6 +1,6 @@
 # Loomhaus homepage
 
-Everything built for the assignment has the `loomhaus-` prefix. The other files are the unchanged Horizon theme, except `layout/theme.liquid`, `templates/index.json`, the header and footer groups, and the added "Loomhaus cart rule" theme settings.
+Everything built for the assignment has the `loomhaus-` prefix. The other files are the unchanged Horizon theme, except `layout/theme.liquid`, `templates/index.json`, `templates/product.json`, `snippets/price.liquid` (price format), the header and footer groups, and the added "Loomhaus cart rule" theme settings.
 
 | Part | Section | Styles / script |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Everything built for the assignment has the `loomhaus-` prefix. The other files 
 | Banner, marquee | `loomhaus-hero`, `loomhaus-marquee` | `loomhaus-hero.css` |
 | Product grid | `loomhaus-product-grid` | `loomhaus-grid.css` |
 | Quick view | `loomhaus-quick-view` | `loomhaus-quick-view.css`, `loomhaus-product.js` |
-| Featured product | `loomhaus-featured-product` | `loomhaus-featured.css`, `loomhaus-product.js` |
+| Featured product, product page | `loomhaus-featured-product` | `loomhaus-featured.css`, `loomhaus-product.js` |
 | Cart drawer | `loomhaus-cart-drawer` | `loomhaus-cart.css`, `loomhaus-cart.js` |
 | Footer | `loomhaus-footer` | `loomhaus-footer.css` |
 
@@ -31,4 +31,5 @@ This data is edited in the Shopify admin: products, Content > Metaobjects, and C
 - **Cart:** each request to the Cart AJAX API also returns the drawer section's HTML, which replaces the panel. Liquid formats every price through one snippet, `loomhaus-price`.
 - **Auto-add rule:** product, colour and size are in Theme settings > Loomhaus cart rule. The added line has a hidden `_auto_added` property, so it is never confused with the same product added by the shopper. It leaves the cart with the last matching item.
 - **Quick view:** `/products/<handle>?section_id=loomhaus-quick-view` returns the product's popup content.
+- **Gallery:** the featured product shows one photo per colour. The section's "Photos" setting can show every photo instead.
 - **Variants:** Liquid prints a JSON list with prices, save percentage and offer prices already worked out. The script only swaps text.

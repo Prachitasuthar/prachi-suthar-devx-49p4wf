@@ -55,8 +55,18 @@ class LoomhausProduct extends HTMLElement {
   }
 
   #onChange = (event) => {
-    if (event.target.matches('[data-option]')) this.#showSelection();
+    if (!event.target.matches('[data-option]')) return;
+    this.#showSelection();
+    if (this.hasAttribute('data-update-url')) this.#updateUrl();
   };
+
+  /** On the product page a refresh or a shared link opens the chosen variant. */
+  #updateUrl() {
+    if (!this.variant) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('variant', this.variant.id);
+    window.history.replaceState(window.history.state, '', url);
+  }
 
   /**
    * After Back (for example from checkout) the browser puts the shopper's old

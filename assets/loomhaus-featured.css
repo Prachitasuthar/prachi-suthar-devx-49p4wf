@@ -5,6 +5,12 @@
   padding-block: 48px;
 }
 
+/* Product page: the theme's "You may also like" row follows our page margins. */
+body:has(.lh-featured[data-update-url]) {
+  --page-margin: var(--lh-gutter);
+  --page-content-width: 1240px;
+}
+
 .lh-featured__placeholder {
   padding-block: 48px;
 }
@@ -127,7 +133,7 @@
   font-weight: 500;
 }
 
-.lh-featured .lh-featured__title {
+.lh-featured__top + .lh-featured__title {
   margin-top: 23px;
 }
 
@@ -168,6 +174,13 @@
   color: var(--lh-muted);
   font-size: 13px;
   line-height: 20px;
+}
+
+.lh-featured .lh-featured__description {
+  margin-top: 14px;
+  color: var(--lh-muted);
+  font-size: 15px;
+  line-height: 23px;
 }
 
 .lh-featured__highlight {

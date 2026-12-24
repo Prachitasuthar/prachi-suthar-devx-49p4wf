@@ -133,8 +133,8 @@
 }
 
 .lh-quick__color:has(:checked) {
-  padding: 0 14px;
-  border: 2px solid var(--lh-ink);
+  padding: 0 14.5px;
+  border: 1.5px solid var(--lh-ink);
   background: var(--lh-page);
 }
 
