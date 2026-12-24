@@ -1,0 +1,260 @@
+.lh-hero {
+  overflow: hidden;
+  background: var(--lh-page);
+}
+
+.lh-hero__inner {
+  display: grid;
+  gap: 14px;
+  padding-block: 32px 50px;
+}
+
+.lh-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.lh-hero__badge {
+  height: 24px;
+  padding: 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: pre;
+}
+
+/* The width follows the font size, so the heading breaks in the same place on every screen. */
+.lh-hero .lh-hero__heading {
+  max-width: 6.4em;
+  margin-top: 18px;
+  font: 800 52px/0.96 var(--lh-font-heading);
+  letter-spacing: -0.02em;
+}
+
+.lh-hero .lh-hero__text {
+  max-width: 520px;
+  margin: 18px 0 17px;
+  color: var(--lh-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.lh-hero .lh-button {
+  width: 100%;
+}
+
+.lh-hero__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 16px;
+}
+
+.lh-hero__stat {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.lh-hero__stat dt {
+  color: var(--lh-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.lh-hero__stat dd {
+  font: 700 26px/32px var(--lh-font-heading);
+}
+
+.lh-hero__media {
+  position: relative;
+  justify-self: center;
+  width: 85%;
+  max-width: 440px;
+}
+
+/* The sand circle behind the photo, sticking out on the right. */
+.lh-hero__media::before {
+  content: '';
+  position: absolute;
+  top: 14.4%;
+  right: -6.3%;
+  width: 106.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lh-sand);
+}
+
+.lh-hero__image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 300 / 390;
+  /* A half circle on top. Percentages keep the arch when the photo shrinks. */
+  border-radius: 50% 50% 20px 20px / 38.46% 38.46% 20px 20px;
+  background: var(--lh-line);
+}
+
+.lh-hero__image > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The design leaves the card out on phones. */
+.lh-hero__card {
+  position: absolute;
+  bottom: 70px;
+  left: -18px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 18px 10px 16px;
+  border-radius: 16px;
+  background: var(--lh-white);
+  box-shadow: 0 10px 30px rgb(41 42 38 / 14%);
+}
+
+.lh-hero__card img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.lh-hero__card strong,
+.lh-hero__card small {
+  display: block;
+}
+
+.lh-hero__card strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.lh-hero__card small {
+  color: var(--lh-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (min-width: 750px) {
+  .lh-hero__card {
+    display: flex;
+  }
+}
+
+@media (min-width: 990px) {
+  .lh-hero__inner {
+    gap: 40px;
+    grid-template-columns: 1fr 500px;
+    align-items: center;
+    padding-block: 82px 90px;
+  }
+
+  .lh-hero__badge {
+    height: 27px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .lh-hero .lh-hero__heading {
+    margin-top: 25px;
+    font-size: clamp(64px, 6.11vw, 88px);
+  }
+
+  .lh-hero .lh-hero__text {
+    margin: 24px 0 23px;
+    font-size: 18px;
+  }
+
+  .lh-hero .lh-button {
+    width: auto;
+  }
+
+  .lh-hero__stats {
+    justify-content: flex-start;
+    gap: 40px;
+    max-width: none;
+    margin-top: 40px;
+  }
+
+  .lh-hero__media {
+    width: 440px;
+    margin-right: 60px;
+  }
+
+  .lh-hero__media::before {
+    top: 7.4%;
+    right: -13.6%;
+    width: 109%;
+  }
+
+  .lh-hero__image {
+    aspect-ratio: 440 / 540;
+    border-radius: 50% 50% 24px 24px / 40.74% 40.74% 24px 24px;
+  }
+
+  .lh-hero__content {
+    padding-top: 4px;
+  }
+
+  .lh-hero__card {
+    left: -60px;
+  }
+}
+
+/* Marquee */
+.lh-marquee {
+  overflow: hidden;
+  background: var(--lh-olive);
+  color: var(--lh-white);
+}
+
+.lh-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: lh-marquee var(--lh-marquee-speed) linear infinite;
+}
+
+.lh-marquee:hover .lh-marquee__track {
+  animation-play-state: paused;
+}
+
+.lh-marquee__half,
+.lh-marquee__set {
+  display: flex;
+}
+
+.lh-marquee li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 41px;
+  padding-right: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lh-marquee .lh-icon {
+  color: var(--lh-sand);
+}
+
+@keyframes lh-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 990px) {
+  .lh-marquee li {
+    gap: 29px;
+    height: 53px;
+    padding-right: 29px;
+    font-size: 17px;
+  }
+}

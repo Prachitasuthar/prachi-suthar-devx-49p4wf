@@ -1,0 +1,49 @@
+{{ 'loomhaus-footer.css' | asset_url | stylesheet_tag }}
+
+<div class="lh-footer">
+  <div class="lh-container lh-footer__inner">
+    <div class="lh-footer__brand">
+      <p class="lh-footer__logo">{{ section.settings.brand | escape }}</p>
+      <p>{{ section.settings.text }}</p>
+    </div>
+    {%- for block in section.blocks -%}
+      <nav class="lh-footer__menu" aria-label="{{ block.settings.heading | escape }}" {{ block.shopify_attributes }}>
+        <h2>{{ block.settings.heading | escape }}</h2>
+        <ul>
+          {%- for link in block.settings.menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "LH footer",
+  "tag": "section",
+  "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "brand", "label": "Brand name", "default": "Loomhaus" },
+    { "type": "inline_richtext", "id": "text", "label": "Text", "default": "Clothes made to be worn for years, not seasons." }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LH footer",
+      "blocks": [{ "type": "menu" }, { "type": "menu", "settings": { "heading": "Help" } }]
+    }
+  ]
+}
+{% endschema %}

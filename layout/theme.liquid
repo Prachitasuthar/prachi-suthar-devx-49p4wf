@@ -28,6 +28,11 @@
       {%- render 'theme-editor' -%}
     {% endif %}
 
+    {%- render 'loomhaus-fonts' -%}
+    {{ 'loomhaus-base.css' | asset_url | stylesheet_tag: preload: true }}
+    <script src="{{ 'loomhaus-cart.js' | asset_url }}" defer></script>
+    <script src="{{ 'loomhaus-product.js' | asset_url }}" defer></script>
+
     {{ content_for_header }}
   </head>
 
@@ -150,7 +155,9 @@
       </footer>
     </div>
 
-    {% render 'cart-drawer', render_wrapper: true %}
+    {%- comment -%} Loomhaus cart drawer and quick view replace the theme's own cart drawer. {%- endcomment -%}
+    {% section 'loomhaus-cart-drawer' %}
+    {% section 'loomhaus-quick-view' %}
     {% render 'theme-drawer' %}
 
     {% render 'search-modal' %}

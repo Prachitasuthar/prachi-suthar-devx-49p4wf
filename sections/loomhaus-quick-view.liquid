@@ -1,0 +1,116 @@
+{%- comment -%}
+  Rendered twice in two different ways:
+  1. From layout/theme.liquid, which gives the page the empty dialog.
+  2. From /products/<handle>?section_id=loomhaus-quick-view, where `product`
+     exists, so the same file returns that product's content for the dialog.
+{%- endcomment -%}
+{{ 'loomhaus-quick-view.css' | asset_url | stylesheet_tag }}
+
+<loomhaus-quick-view data-section="{{ section.id }}">
+  <dialog class="lh-quick" aria-label="Quick view">
+    <div class="lh-quick__panel" data-quick-panel>
+      {%- if product != blank -%}
+        {%- liquid
+          capture start_index
+            render 'loomhaus-start-variant', product: product
+          endcapture
+          assign start_index = start_index | strip | plus: 0
+          assign variant = product.variants[start_index]
+        -%}
+        <loomhaus-product class="lh-quick__product">
+          <div class="lh-quick__image">
+            {%- for media in product.media -%}
+              {%- if media.media_type == 'image' -%}
+                {%- liquid
+                  assign is_current = false
+                  if media.id == variant.featured_media.id or variant.featured_media == blank and forloop.first
+                    assign is_current = true
+                  endif
+                  assign media_loading = 'lazy'
+                  if is_current
+                    assign media_loading = 'eager'
+                  endif
+                -%}
+                <div data-media="{{ media.id }}" {% unless is_current %}hidden{% endunless %}>
+                  {{ media | image_url: width: 1050 | image_tag: widths: '350, 480, 700, 1050', sizes: '(min-width: 750px) 240px, 90vw', loading: media_loading, alt: media.alt }}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          <form class="lh-quick__content" data-product-form novalidate>
+            <h2 class="lh-quick__title">{{ product.title | escape }}</h2>
+            <p class="lh-quick__price" data-price aria-live="polite">{% render 'loomhaus-price', price: variant.price %}</p>
+            {%- if product.description != blank -%}
+              <div class="lh-quick__description">{{ product.description }}</div>
+            {%- endif -%}
+
+            {%- comment -%} Colour first, then the rest, whatever order the product uses. {%- endcomment -%}
+            {%- for option in product.options_with_values -%}
+              {%- assign option_name = option.name | downcase -%}
+              {%- if option_name == 'color' or option_name == 'colour' -%}
+                {%- assign option_index = option.position | minus: 1 -%}
+                <fieldset class="lh-quick__colors">
+                  <legend class="lh-label">{{ option.name | escape }}</legend>
+                  {%- for value in option.values -%}
+                    <label class="lh-quick__color">
+                      <input class="lh-visually-hidden" type="radio" name="{{ option.name | escape }}" value="{{ value.name | escape }}" data-option="{{ option.position }}" {% if value.name == variant.options[option_index] %}checked{% endif %}>
+                      <span class="lh-swatch" style="--swatch: {% render 'loomhaus-swatch-color', value: value %}"></span>
+                      {{ value.name | escape }}
+                    </label>
+                  {%- endfor -%}
+                </fieldset>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- for option in product.options_with_values -%}
+              {%- assign option_name = option.name | downcase -%}
+              {%- unless option_name == 'color' or option_name == 'colour' -%}
+                <div class="lh-quick__select">
+                  <label class="lh-label" for="LoomhausQuick-{{ option.position }}">{{ option.name | escape }}</label>
+                  <div class="lh-quick__select-box">
+                    <select id="LoomhausQuick-{{ option.position }}" data-option="{{ option.position }}" required>
+                      <option value="">{{ section.settings.size_placeholder | escape }}</option>
+                      {%- for value in option.values -%}
+                        <option value="{{ value.name | escape }}">{{ value.name | escape }}</option>
+                      {%- endfor -%}
+                    </select>
+                    {%- render 'loomhaus-icon', name: 'chevron-down' -%}
+                  </div>
+                </div>
+              {%- endunless -%}
+            {%- endfor -%}
+
+            <p class="lh-error" role="alert" data-error hidden></p>
+            <button
+              class="lh-button lh-button--dark lh-button--block"
+              type="submit"
+              data-add
+              data-label="{{ section.settings.button_label | escape }}"
+              data-sold-out="{{ section.settings.sold_out_label | escape }}"
+              data-choose="{{ section.settings.size_error | escape }}"
+            >
+              <span data-add-label>{{ section.settings.button_label | escape }}</span>
+              {%- render 'loomhaus-icon', name: 'arrow' -%}
+            </button>
+            <button class="lh-close lh-quick__close" type="button" data-close aria-label="Close quick view">
+              {%- render 'loomhaus-icon', name: 'close' -%}
+            </button>
+          </form>
+          {%- render 'loomhaus-variant-data', product: product -%}
+        </loomhaus-product>
+      {%- endif -%}
+    </div>
+  </dialog>
+</loomhaus-quick-view>
+
+{% schema %}
+{
+  "name": "LH quick view",
+  "settings": [
+    { "type": "text", "id": "size_placeholder", "label": "Size placeholder", "default": "Choose your size" },
+    { "type": "text", "id": "size_error", "label": "Message when no size is chosen", "default": "Please choose a size." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Add to cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" }
+  ]
+}
+{% endschema %}

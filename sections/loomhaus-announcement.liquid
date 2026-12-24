@@ -1,0 +1,38 @@
+{{ 'loomhaus-header.css' | asset_url | stylesheet_tag }}
+
+<div class="lh-announcement" role="region" aria-label="{{ section.settings.aria_label | escape }}">
+  {%- for block in section.blocks -%}
+    {%- unless forloop.first -%}{%- render 'loomhaus-icon', name: 'sparkle' -%}{%- endunless -%}
+    <p class="lh-announcement__item" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "LH announcement",
+  "tag": "section",
+  "enabled_on": { "groups": ["header"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "aria_label", "label": "Label for screen readers", "default": "Announcements" }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        { "type": "inline_richtext", "id": "text", "label": "Text", "default": "Free shipping on orders over ₹999" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LH announcement",
+      "blocks": [
+        { "type": "message" },
+        { "type": "message", "settings": { "text": "Use code LOOM10 for 10% off your first order" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

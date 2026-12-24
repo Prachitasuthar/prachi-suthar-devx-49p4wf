@@ -1,0 +1,55 @@
+{% doc %}
+  JSON that the product scripts read when the shopper changes a variant.
+  Prices, the save percentage and offer prices are all worked out and formatted
+  here in Liquid, so JavaScript only swaps text and never does money maths.
+  Every price goes through strip and json: a single stray line break would make
+  the whole block invalid and stop the product form.
+
+  @param {object} product - product drop
+  @param {object} [offers] - list of loomhaus_offer metaobjects
+{% enddoc %}
+<script type="application/json" data-variants>
+  [
+    {%- for variant in product.variants -%}
+      {%- liquid
+        assign trigger = false
+        capture rule_match
+          render 'loomhaus-rule-match', variant: variant
+        endcapture
+        assign rule_match = rule_match | strip
+        if rule_match == 'true'
+          assign trigger = true
+        endif
+        capture price
+          render 'loomhaus-price', price: variant.price
+        endcapture
+        capture compare_at
+          render 'loomhaus-price', price: variant.compare_at_price
+        endcapture
+        assign save_percent = 0
+        if variant.compare_at_price > variant.price
+          assign save_percent = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+        endif
+      -%}
+      {
+        "id": {{ variant.id }},
+        "options": {{ variant.options | json }},
+        "available": {{ variant.available }},
+        "price": {{ price | strip | json }},
+        "compareAt": {% if save_percent > 0 %}{{ compare_at | strip | json }}{% else %}null{% endif %},
+        "savePercent": {{ save_percent }},
+        "mediaId": {{ variant.featured_media.id | json }},
+        "trigger": {{ trigger }},
+        "offers": [
+          {%- for offer in offers -%}
+            {%- assign offer_percent = 100 | minus: offer.discount_percentage.value -%}
+            {%- assign offer_price = variant.price | times: offer_percent | divided_by: 100.0 | round -%}
+            {%- capture offer_text -%}{% render 'loomhaus-price', price: offer_price %}{%- endcapture -%}
+            {{ offer_text | strip | json }}
+            {%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+</script>

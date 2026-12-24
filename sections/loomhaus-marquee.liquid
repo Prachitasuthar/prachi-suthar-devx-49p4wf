@@ -1,0 +1,55 @@
+{{ 'loomhaus-hero.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  The track holds two identical halves and slides by exactly one half, so the
+  loop has no visible seam. Each half repeats the items to outgrow wide screens.
+  Only the first set is read out by screen readers.
+{%- endcomment -%}
+<div class="lh-marquee" style="--lh-marquee-speed: {{ section.settings.speed }}s">
+  <div class="lh-marquee__track">
+    {%- for half in (1..2) -%}
+      <div class="lh-marquee__half">
+        {%- for copy in (1..4) -%}
+          <ul class="lh-marquee__set" {% if half == 2 or copy > 1 %}aria-hidden="true"{% endif %}>
+            {%- for block in section.blocks -%}
+              <li {% if half == 1 and copy == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                {{ block.settings.text | escape }}
+                {%- render 'loomhaus-icon', name: 'sparkle' -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endfor -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "LH marquee",
+  "tag": "section",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "range", "id": "speed", "label": "Seconds per loop", "min": 20, "max": 120, "step": 5, "unit": "s", "default": 60 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "Organic cotton" }]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LH marquee",
+      "blocks": [
+        { "type": "item" },
+        { "type": "item", "settings": { "text": "Made to last" } },
+        { "type": "item", "settings": { "text": "Sizes XS to L" } },
+        { "type": "item", "settings": { "text": "Free returns" } },
+        { "type": "item", "settings": { "text": "Ethically made" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

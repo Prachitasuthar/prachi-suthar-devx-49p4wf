@@ -1,0 +1,40 @@
+{% doc %}
+  Prints the position (0 = first) of the variant to show first in product.variants,
+  so the photo fits the product's name: "Floral White Top" starts on White.
+  Order: a variant named in the link, then the colour in the title, then the
+  wanted size, then the first available variant.
+
+  @param {object} product - product drop
+  @param {string} [size] - size to start on, for example "M"
+
+  @example
+  {% render 'loomhaus-start-variant', product: product, size: 'M' %}
+{% enddoc %}
+{%- liquid
+  assign title_words = product.title | downcase | split: ' '
+  assign wanted_size = size | strip | downcase
+  assign start_index = 0
+  assign best_score = 0
+  for variant in product.variants
+    assign score = 0
+    if variant.available
+      assign score = 1
+      for option in variant.options
+        assign value = option | downcase
+        if value == wanted_size
+          assign score = score | plus: 1
+        elsif title_words contains value
+          assign score = score | plus: 2
+        endif
+      endfor
+    endif
+    if product.selected_variant and product.selected_variant.id == variant.id
+      assign score = 9
+    endif
+    if score > best_score
+      assign best_score = score
+      assign start_index = forloop.index0
+    endif
+  endfor
+  echo start_index
+-%}

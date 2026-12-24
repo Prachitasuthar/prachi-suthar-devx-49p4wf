@@ -1,0 +1,18 @@
+{% doc %}
+  Prints the CSS colour for a colour option value.
+  Order: Shopify's own swatch, then the loomhaus_swatch metaobject whose handle
+  matches the value ("Black" -> black), then the value itself as a CSS colour name.
+
+  @param {object} value - product_option_value drop
+{% enddoc %}
+{%- liquid
+  assign swatch_handle = value.name | handleize
+  assign swatch_entry = metaobjects.loomhaus_swatch[swatch_handle]
+  if value.swatch.color
+    echo value.swatch.color
+  elsif swatch_entry.color.value != blank
+    echo swatch_entry.color.value
+  else
+    echo swatch_handle
+  endif
+-%}

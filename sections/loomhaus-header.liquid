@@ -1,0 +1,49 @@
+{{ 'loomhaus-header.css' | asset_url | stylesheet_tag }}
+
+<header class="lh-header">
+  <div class="lh-container lh-header__inner">
+    <a class="lh-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+      {%- if section.settings.logo != blank -%}
+        {{ section.settings.logo | image_url: width: 400 | image_tag: widths: '200, 400', sizes: '200px', alt: shop.name, class: 'lh-header__logo-image' }}
+      {%- else -%}
+        {{ section.settings.logo_text | escape }}
+      {%- endif -%}
+    </a>
+
+    {%- if section.settings.text != blank -%}
+      <p class="lh-header__text">{{ section.settings.text }}</p>
+    {%- endif -%}
+
+    <div class="lh-header__actions">
+      {%- if section.settings.button_label != blank -%}
+        <a class="lh-button lh-button--light lh-button--pill lh-header__button" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+          {{ section.settings.button_label | escape }}
+          {%- render 'loomhaus-icon', name: 'arrow' -%}
+        </a>
+      {%- endif -%}
+
+      {%- comment -%} A real link, so the cart is still reachable without JavaScript. {%- endcomment -%}
+      <a class="lh-header__cart" href="{{ routes.cart_url }}" data-cart-open aria-haspopup="dialog">
+        <span class="lh-visually-hidden">Cart</span>
+        {%- render 'loomhaus-icon', name: 'bag' -%}
+        <span class="lh-header__count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "LH header",
+  "tag": "section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo image", "info": "Leave empty to show the logo text." },
+    { "type": "text", "id": "logo_text", "label": "Logo text", "default": "Loomhaus" },
+    { "type": "inline_richtext", "id": "text", "label": "Header text", "default": "Clothes made to be worn for years, not seasons." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the drop" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "LH header" }]
+}
+{% endschema %}

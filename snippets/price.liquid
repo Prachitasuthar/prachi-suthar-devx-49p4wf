@@ -67,8 +67,15 @@
     assign price_min = price_min | money_with_currency
     assign price_max = price_max | money_with_currency
   else
-    assign price = price | money
-    assign compare_at_price = compare_at_price | money
+    # Loomhaus: same price format as our own sections
+    capture price
+      render 'loomhaus-price', price: price
+    endcapture
+    capture compare_at_price
+      render 'loomhaus-price', price: compare_at_price
+    endcapture
+    assign price = price | strip
+    assign compare_at_price = compare_at_price | strip
     assign price_min = price_min | money
     assign price_max = price_max | money
   endif

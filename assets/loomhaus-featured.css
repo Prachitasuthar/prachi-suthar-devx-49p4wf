@@ -1,0 +1,621 @@
+.lh-featured {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  padding-block: 48px;
+}
+
+/* Product page: the theme's "You may also like" row follows our page margins. */
+body:has(.lh-featured[data-update-url]) {
+  --page-margin: var(--lh-gutter);
+  --page-content-width: 1240px;
+}
+
+.lh-featured__placeholder {
+  padding-block: 48px;
+}
+
+/* Gallery */
+.lh-gallery {
+  min-width: 0;
+}
+
+.lh-gallery__main {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  background: var(--lh-sand);
+}
+
+.lh-gallery__main [data-media],
+.lh-gallery__main img {
+  width: 100%;
+  height: 100%;
+}
+
+.lh-gallery__main img {
+  object-fit: cover;
+  object-position: top;
+}
+
+.lh-gallery .lh-gallery__arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lh-olive);
+  color: var(--lh-white);
+  transform: translateY(-50%);
+  transition: background-color var(--lh-ease);
+}
+
+.lh-gallery__arrow--prev {
+  left: 20px;
+}
+
+.lh-gallery__arrow--next {
+  right: 20px;
+}
+
+.lh-gallery__thumbs {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* 84px as designed. With many photos they shrink a little to fit, then the strip scrolls. */
+.lh-gallery__thumbs button {
+  flex: 1 0 64px;
+  max-width: 84px;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lh-sand);
+}
+
+.lh-gallery__thumbs button:focus-visible {
+  outline-offset: -2px;
+}
+
+.lh-gallery__thumbs [aria-current] {
+  border: 2px solid var(--lh-ink);
+}
+
+.lh-gallery__thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Product information */
+.lh-featured__info {
+  min-width: 0;
+}
+
+.lh-featured__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.lh-featured__badge {
+  height: 26px;
+  padding: 0 12px;
+  letter-spacing: 0.02em;
+}
+
+.lh-featured__rating {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--lh-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.lh-featured__rating strong,
+.lh-featured__rating .lh-icon {
+  color: var(--lh-ink);
+  font-weight: 500;
+}
+
+.lh-featured__top + .lh-featured__title {
+  margin-top: 23px;
+}
+
+.lh-featured__prices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 13px;
+  margin-top: 22px;
+}
+
+.lh-featured__price {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 38px;
+}
+
+.lh-featured__compare {
+  margin-top: 6px;
+  color: var(--lh-muted);
+  font-size: 20px;
+}
+
+.lh-featured__save {
+  margin-top: 10px;
+  padding: 0 10px;
+  border-radius: 5px;
+  background: var(--lh-red);
+  color: var(--lh-white);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 23px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lh-featured__tax {
+  color: var(--lh-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.lh-featured .lh-featured__description {
+  margin-top: 14px;
+  color: var(--lh-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.lh-featured__highlight {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 70px;
+  margin-top: 18px;
+  padding: 10px 19px;
+  border: 1px solid var(--lh-olive);
+  border-radius: 10px;
+  background: var(--lh-sand);
+}
+
+.lh-featured__check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--lh-olive);
+  color: var(--lh-white);
+}
+
+.lh-featured__highlight p {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 23px;
+}
+
+.lh-featured__highlight small {
+  display: block;
+  color: var(--lh-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.lh-featured__highlight a {
+  text-decoration: underline;
+}
+
+.lh-featured__colors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  margin-top: 18px;
+}
+
+.lh-featured__colors .lh-label {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.lh-featured__color {
+  /* Anchors the hidden radio here. Without it, a click scrolls the page to find the radio. */
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  cursor: pointer;
+}
+
+.lh-featured__color .lh-swatch {
+  width: 30px;
+  height: 30px;
+  transition: box-shadow var(--lh-ease);
+}
+
+.lh-featured__color input:checked + .lh-swatch {
+  box-shadow: 0 0 0 3px var(--lh-page), 0 0 0 4.5px var(--lh-ink);
+}
+
+.lh-featured__sizes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 96px));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.lh-featured__sizes .lh-label {
+  margin-bottom: 22px;
+}
+
+.lh-pill {
+  position: relative;
+  cursor: pointer;
+}
+
+.lh-pill__text {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 99px;
+  background: var(--lh-sand);
+  font-size: 17px;
+  font-weight: 500;
+  transition: background-color var(--lh-ease), color var(--lh-ease), box-shadow var(--lh-ease);
+}
+
+.lh-pill input:checked + .lh-pill__text {
+  background: var(--lh-ink);
+  color: var(--lh-white);
+}
+
+.lh-pill.is-sold-out .lh-pill__text,
+.lh-featured__color.is-sold-out,
+.lh-quick__color.is-sold-out {
+  opacity: 0.45;
+}
+
+.lh-pill.is-sold-out {
+  cursor: not-allowed;
+}
+
+.lh-pill__ribbon {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--lh-olive);
+  color: var(--lh-white);
+  font: 11px/17px var(--lh-font-accent);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.lh-featured__buy {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+
+.lh-featured__buy .lh-button {
+  min-width: 0;
+  padding: 0 12px;
+  height: 50px;
+}
+
+.lh-featured .lh-button--outline {
+  height: 52px;
+}
+
+.lh-featured .lh-error {
+  margin-bottom: 12px;
+}
+
+/* Offer cards */
+.lh-offers {
+  display: grid;
+  gap: 12px;
+  margin-top: 21px;
+}
+
+.lh-offer {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 13px;
+  min-height: 60px;
+  padding: 8px 17px;
+  border: 1px dashed var(--lh-olive);
+  border-radius: 10px;
+  background: var(--lh-sand);
+}
+
+.lh-offer p {
+  font: 16px/20px var(--lh-font-accent);
+}
+
+.lh-offer small {
+  display: block;
+  color: var(--lh-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.lh-offer button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-inline: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* "Copied" lies over the icon's place, so the card keeps its size. */
+.lh-offer__copied {
+  position: absolute;
+  right: 0;
+  color: var(--lh-olive);
+  font-size: 12px;
+  font-weight: 500;
+  visibility: hidden;
+}
+
+.lh-offer .is-copied .lh-offer__copied {
+  visibility: visible;
+}
+
+.lh-offer .is-copied .lh-icon {
+  visibility: hidden;
+}
+
+/* Phones: smaller text, tighter spacing, and dots in place of arrows and thumbnails. */
+@media (max-width: 749px) {
+  .lh-featured {
+    gap: 17px;
+    padding-top: 40px;
+  }
+
+  .lh-gallery__main {
+    border-radius: 16px;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .lh-gallery .lh-gallery__arrow {
+    display: none;
+  }
+
+  .lh-gallery__thumbs {
+    display: flex;
+    gap: 6px;
+    margin-top: 18px;
+    overflow: visible;
+  }
+
+  .lh-gallery__thumbs button {
+    position: relative;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    overflow: visible;
+    border-radius: 50%;
+    background: var(--lh-line);
+  }
+
+  /* A taller tap area, without overlapping the next dot. */
+  .lh-gallery__thumbs button::after {
+    content: '';
+    position: absolute;
+    inset: -14px -3px;
+  }
+
+  .lh-gallery__thumbs button[aria-current] {
+    width: 18px;
+    border: 0;
+    background: var(--lh-ink);
+  }
+
+  .lh-gallery__thumbs button:only-child,
+  .lh-gallery__thumbs img,
+  .lh-featured:not([data-update-url]) .lh-featured__tax {
+    display: none;
+  }
+
+  .lh-featured__badge {
+    height: 22px;
+    padding: 0 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .lh-featured__rating {
+    gap: 3px;
+    color: inherit;
+    font-size: 13px;
+  }
+
+  .lh-featured__rating .lh-icon {
+    margin-right: 2px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .lh-featured__top + .lh-featured__title {
+    margin-top: 20px;
+  }
+
+  .lh-featured__prices {
+    column-gap: 12px;
+    margin-top: 18px;
+  }
+
+  .lh-featured__price {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .lh-featured__compare {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  .lh-featured__save {
+    margin-top: 0;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 19px;
+    letter-spacing: 0;
+  }
+
+  .lh-featured__highlight {
+    gap: 13px;
+    margin-top: 18px;
+    padding: 12px 15px 13px;
+  }
+
+  .lh-featured__check {
+    width: 26px;
+    height: 26px;
+  }
+
+  .lh-featured__highlight p {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .lh-featured__highlight small {
+    font-size: 12px;
+    line-height: 15px;
+  }
+
+  .lh-featured .lh-label {
+    letter-spacing: 0;
+  }
+
+  .lh-featured__colors {
+    margin-top: 15px;
+  }
+
+  .lh-featured__colors .lh-label {
+    margin-bottom: 7px;
+  }
+
+  .lh-featured__sizes {
+    grid-template-columns: repeat(4, minmax(0, 78px));
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .lh-featured__sizes .lh-label {
+    margin-bottom: 27px;
+  }
+
+  .lh-pill__text {
+    height: 42px;
+    font-size: 15px;
+  }
+
+  .lh-pill__ribbon {
+    padding: 0 5px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+
+  .lh-featured__buy {
+    gap: 16px;
+    margin: 18px 0;
+  }
+
+  .lh-featured .lh-stepper {
+    font-size: 16px;
+  }
+
+  .lh-featured .lh-button--outline {
+    height: 48px;
+  }
+
+  .lh-offers {
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .lh-offer {
+    min-height: 56px;
+    padding: 8px 15px;
+  }
+
+  .lh-offer .lh-icon--percent {
+    width: 22px;
+    height: 22px;
+  }
+
+  .lh-offer p {
+    font-size: 15px;
+    line-height: 19px;
+  }
+}
+
+@media (hover: hover) {
+  .lh-featured__color:hover input:not(:checked) + .lh-swatch {
+    box-shadow: 0 0 0 3px var(--lh-page), 0 0 0 4.5px var(--lh-line);
+  }
+
+  .lh-pill:not(.is-sold-out):hover .lh-pill__text {
+    box-shadow: inset 0 0 0 1.5px var(--lh-ink);
+  }
+
+  .lh-gallery .lh-gallery__arrow:hover {
+    background: var(--lh-ink);
+  }
+}
+
+@media (min-width: 750px) {
+  .lh-featured__buy {
+    gap: 17px;
+  }
+
+  .lh-offers {
+    /* Side by side only while the text fits on one line. */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 990px) {
+  .lh-featured {
+    grid-template-columns: minmax(0, 620fr) minmax(0, 556fr);
+    gap: 64px;
+    padding-block: 96px;
+  }
+
+  .lh-featured .lh-heading {
+    font-size: 48px;
+  }
+
+  .lh-featured__rating {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,293 @@
+/* Phones: a bottom sheet. From 750px: a centred popup. */
+.lh-quick {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 90dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--lh-white);
+}
+
+.lh-quick::backdrop {
+  background: var(--lh-overlay);
+}
+
+.lh-quick[open] {
+  animation: lh-sheet-in 300ms ease;
+}
+
+@keyframes lh-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes lh-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.lh-quick__panel {
+  padding: 32px 20px 29px;
+}
+
+.lh-quick__panel::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lh-line);
+  transform: translateX(-50%);
+}
+
+.lh-quick__product {
+  display: grid;
+  gap: 16px;
+}
+
+.lh-quick__image {
+  height: 240px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--lh-sand);
+}
+
+.lh-quick__image [data-media],
+.lh-quick__image img {
+  width: 100%;
+  height: 100%;
+}
+
+.lh-quick__image img {
+  object-fit: cover;
+}
+
+.lh-quick__content {
+  position: relative;
+  min-width: 0;
+}
+
+.lh-quick .lh-quick__title {
+  padding-right: 32px;
+  font: 700 22px/26px var(--lh-font-heading);
+}
+
+.lh-quick .lh-quick__price {
+  margin-top: 3px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+.lh-quick .lh-quick__description {
+  margin-top: 12px;
+  color: var(--lh-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.lh-quick__colors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.lh-quick__colors .lh-label {
+  margin-bottom: 12px;
+}
+
+.lh-quick__color {
+  /* Anchors the hidden radio here. Without it, a click scrolls the page to find the radio. */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--lh-line);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--lh-ease), background-color var(--lh-ease);
+}
+
+.lh-quick__color .lh-swatch {
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) {
+  .lh-quick__color:hover {
+    border-color: var(--lh-ink);
+  }
+}
+
+.lh-quick__color:has(:checked) {
+  padding: 0 14.5px;
+  border: 1.5px solid var(--lh-ink);
+  background: var(--lh-page);
+}
+
+.lh-quick__select {
+  margin-top: 12px;
+}
+
+.lh-quick__select-box {
+  position: relative;
+  margin-top: 12px;
+}
+
+.lh-quick__select select {
+  width: 100%;
+  height: 39px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--lh-ink);
+  border-radius: 6px;
+  appearance: none;
+  background: var(--lh-white);
+  color: var(--lh-ink);
+  font: 14px/1 var(--lh-font-body);
+  cursor: pointer;
+}
+
+.lh-quick__select select:invalid {
+  color: var(--lh-muted);
+}
+
+.lh-quick__select option {
+  color: var(--lh-ink);
+}
+
+/*
+ * The open list is drawn by the page, so it has our style and the field's width.
+ * Browsers without base-select keep their own list, which works the same.
+ */
+@supports (appearance: base-select) {
+  .lh-quick__select select,
+  .lh-quick__select ::picker(select) {
+    appearance: base-select;
+  }
+
+  .lh-quick__select select {
+    display: flex;
+    align-items: center;
+  }
+
+  .lh-quick__select select::picker-icon,
+  .lh-quick__select option::checkmark {
+    display: none;
+  }
+
+  .lh-quick__select ::picker(select) {
+    box-sizing: border-box;
+    width: anchor-size(width);
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid var(--lh-ink);
+    border-radius: 8px;
+    background: var(--lh-white);
+  }
+
+  .lh-quick__select option {
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .lh-quick__select option:is(:hover, :focus-visible) {
+    outline: 0;
+    background: var(--lh-sand);
+  }
+
+  .lh-quick__select option:checked {
+    background: var(--lh-ink);
+    color: var(--lh-white);
+  }
+
+  .lh-quick__select option[value='']:checked {
+    background: none;
+    color: var(--lh-muted);
+  }
+
+  .lh-quick__select option:disabled {
+    background: none;
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.lh-quick__select .lh-icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.lh-quick .lh-error {
+  margin-top: 8px;
+}
+
+.lh-quick .lh-button {
+  margin-top: 14px;
+}
+
+.lh-quick__close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+@media (min-width: 750px) {
+  .lh-quick {
+    inset: 0;
+    width: 612px;
+    height: fit-content;
+    margin: auto;
+    border-radius: 16px;
+  }
+
+  .lh-quick[open] {
+    animation-name: lh-popup-in;
+  }
+
+  .lh-quick__panel {
+    padding: 24px;
+  }
+
+  .lh-quick__panel::before {
+    display: none;
+  }
+
+  .lh-quick__product {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .lh-quick__image {
+    height: auto;
+    min-height: 337px;
+  }
+
+  .lh-quick__image [data-media] {
+    position: relative;
+  }
+
+  .lh-quick__image img {
+    position: absolute;
+    inset: 0;
+  }
+}

@@ -1,0 +1,294 @@
+{%- comment -%}
+  Used on the homepage (product picked in the settings) and as the main section
+  of the product page (no product picked, so it shows the page's own product).
+  Product data that the CSV does not have comes from metafields (namespace
+  "loomhaus") and metaobjects. See README.md for the full model.
+{%- endcomment -%}
+{{ 'loomhaus-featured.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign is_product_page = false
+  if section.settings.product == blank and request.page_type == 'product'
+    assign is_product_page = true
+  endif
+  assign product = section.settings.product | default: product
+-%}
+{%- if product == blank -%}
+  <p class="lh-container lh-featured__placeholder">Choose a product in the section settings.</p>
+{%- else -%}
+  {%- liquid
+    assign fields = product.metafields.loomhaus
+    assign offers = fields.offers.value
+    assign ribbons = fields.size_ribbons.value
+    assign highlight = fields.highlight.value
+    assign rating = product.metafields.reviews.rating.value
+    assign rating_count = product.metafields.reviews.rating_count.value
+
+    capture start_index
+      render 'loomhaus-start-variant', product: product, size: section.settings.start_size
+    endcapture
+    assign start_index = start_index | strip | plus: 0
+    assign variant = product.variants[start_index]
+
+    assign save_percent = 0
+    if variant.compare_at_price > variant.price
+      assign save_percent = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+    endif
+
+    comment
+      The gallery shows one photo per colour. A product without variant photos,
+      or the "All product photos" setting, shows every photo.
+    endcomment
+    assign variant_photos = ','
+    if section.settings.photos == 'variants'
+      for item in product.variants
+        if item.featured_media
+          assign variant_photos = variant_photos | append: item.featured_media.id | append: ','
+        endif
+      endfor
+    endif
+    assign photos = ','
+    for media in product.media
+      assign photo_key = media.id | prepend: ',' | append: ','
+      if media.media_type == 'image'
+        if variant_photos == ',' or variant_photos contains photo_key
+          assign photos = photos | append: media.id | append: ','
+        endif
+      endif
+    endfor
+    assign photo_count = photos | split: ',' | size | minus: 1
+    assign first_loading = 'lazy'
+    if section.index == 1
+      assign first_loading = 'eager'
+    endif
+
+    comment
+      1240 -> 1,240
+    endcomment
+    assign count_text = rating_count | append: ''
+    if rating_count >= 1000
+      assign thousands = rating_count | divided_by: 1000 | floor
+      assign count_text = count_text | slice: -3, 3 | prepend: ',' | prepend: thousands
+    endif
+  -%}
+
+  {%- if is_product_page -%}
+    <script type="application/ld+json">
+      {{ product | structured_data }}
+    </script>
+  {%- endif -%}
+
+  <loomhaus-product class="lh-featured lh-container" {% if is_product_page %}data-update-url{% endif %}>
+    <div class="lh-gallery" role="group" aria-label="{{ product.title | escape }}">
+      <div class="lh-gallery__main">
+        {%- for media in product.media -%}
+          {%- assign photo_key = media.id | prepend: ',' | append: ',' -%}
+          {%- if photos contains photo_key -%}
+            {%- liquid
+              assign is_current = false
+              assign photo_loading = 'lazy'
+              if media.id == variant.featured_media.id or variant.featured_media == blank and forloop.first
+                assign is_current = true
+                assign photo_loading = first_loading
+              endif
+            -%}
+            <div data-media="{{ media.id }}" {% unless is_current %}hidden{% endunless %}>
+              {{ media | image_url: width: 1240 | image_tag: widths: '350, 620, 930, 1240', sizes: '(min-width: 990px) 620px, 100vw', loading: photo_loading, alt: media.alt }}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if photo_count > 1 -%}
+          <button class="lh-gallery__arrow lh-gallery__arrow--prev" type="button" data-slide="-1" aria-label="Previous image">
+            {%- render 'loomhaus-icon', name: 'chevron-left' -%}
+          </button>
+          <button class="lh-gallery__arrow lh-gallery__arrow--next" type="button" data-slide="1" aria-label="Next image">
+            {%- render 'loomhaus-icon', name: 'chevron-right' -%}
+          </button>
+        {%- endif -%}
+      </div>
+      <div class="lh-gallery__thumbs">
+        {%- for media in product.media -%}
+          {%- assign photo_key = media.id | prepend: ',' | append: ',' -%}
+          {%- if photos contains photo_key -%}
+            <button type="button" data-thumb="{{ media.id }}" aria-label="Show image {{ forloop.index }}" {% if media.id == variant.featured_media.id or variant.featured_media == blank and forloop.first %}aria-current="true"{% endif %}>
+              {{ media | image_url: width: 252 | image_tag: widths: '84, 168, 252', sizes: '84px', loading: 'lazy', alt: '' }}
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <form class="lh-featured__info" data-product-form novalidate>
+      {%- if fields.badge != blank or rating != blank -%}
+        <div class="lh-featured__top">
+          {%- if fields.badge != blank -%}
+            <p class="lh-badge lh-featured__badge">{{ fields.badge | escape }}</p>
+          {%- endif -%}
+          {%- if rating != blank -%}
+            <p class="lh-featured__rating">
+              {%- render 'loomhaus-icon', name: 'star' -%}
+              <span class="lh-visually-hidden">Rated</span>
+              <strong>{{ rating.rating }}</strong>
+              {%- if rating_count != blank %} <span>({{ count_text }}+ {{ section.settings.reviews_label | escape }})</span>{% endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if is_product_page -%}
+        <h1 class="lh-heading lh-featured__title">{{ product.title | escape }}</h1>
+      {%- else -%}
+        <h2 class="lh-heading lh-featured__title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
+      {%- endif -%}
+
+      <div class="lh-featured__prices" aria-live="polite">
+        <span class="lh-featured__price" data-price>{% render 'loomhaus-price', price: variant.price %}</span>
+        <s class="lh-featured__compare" data-compare {% if save_percent == 0 %}hidden{% endif %}>{% render 'loomhaus-price', price: variant.compare_at_price %}</s>
+        <span class="lh-featured__save" data-save {% if save_percent == 0 %}hidden{% endif %}>{{ section.settings.save_label | escape }} <span data-save-percent>{{ save_percent }}</span>%</span>
+      </div>
+      {%- if section.settings.tax_text != blank -%}
+        <p class="lh-featured__tax">{{ section.settings.tax_text | escape }}</p>
+      {%- endif -%}
+
+      {%- if is_product_page and product.description != blank -%}
+        <div class="lh-featured__description">{{ product.description }}</div>
+      {%- endif -%}
+
+      {%- if highlight != blank -%}
+        <div class="lh-featured__highlight">
+          <span class="lh-featured__check">{%- render 'loomhaus-icon', name: 'check' -%}</span>
+          <div>
+            <p>{{ highlight.title | escape }}</p>
+            <small>
+              {{- highlight.text | escape }}
+              {% if highlight.link_url.value != blank -%}
+                <a href="{{ highlight.link_url.value }}">{{ highlight.link_label | escape }}</a>
+              {%- else -%}
+                {{- highlight.link_label | escape -}}
+              {%- endif -%}
+            </small>
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Colour first, then every other option, whatever order the product uses. {%- endcomment -%}
+      {%- for option in product.options_with_values -%}
+        {%- assign option_name = option.name | downcase -%}
+        {%- if option_name == 'color' or option_name == 'colour' -%}
+          {%- assign option_index = option.position | minus: 1 -%}
+          <fieldset class="lh-featured__colors">
+            <legend class="lh-label">{{ option.name | escape }}: <span data-selected-value>{{ variant.options[option_index] | escape }}</span></legend>
+            {%- for value in option.values -%}
+              <label class="lh-featured__color" title="{{ value.name | escape }}">
+                <input class="lh-visually-hidden" type="radio" name="{{ option.name | escape }}" value="{{ value.name | escape }}" data-option="{{ option.position }}" {% if value.name == variant.options[option_index] %}checked{% endif %}>
+                <span class="lh-swatch" style="--swatch: {% render 'loomhaus-swatch-color', value: value %}"></span>
+                <span class="lh-visually-hidden">{{ value.name | escape }}</span>
+              </label>
+            {%- endfor -%}
+          </fieldset>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for option in product.options_with_values -%}
+        {%- assign option_name = option.name | downcase -%}
+        {%- unless option_name == 'color' or option_name == 'colour' -%}
+          {%- assign option_index = option.position | minus: 1 -%}
+          <fieldset class="lh-featured__sizes">
+            <legend class="lh-label">{{ section.settings.select_label | escape }} {{ option.name | escape }}</legend>
+            {%- for value in option.values -%}
+              <label class="lh-pill">
+                <input class="lh-visually-hidden" type="radio" name="{{ option.name | escape }}" value="{{ value.name | escape }}" data-option="{{ option.position }}" {% if value.name == variant.options[option_index] %}checked{% endif %}>
+                <span class="lh-pill__text">{{ value.name | escape }}</span>
+                {%- for ribbon in ribbons -%}
+                  {%- if ribbon.size.value == value.name -%}
+                    <span class="lh-pill__ribbon">{{ ribbon.label | escape }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+              </label>
+            {%- endfor -%}
+          </fieldset>
+        {%- endunless -%}
+      {%- endfor -%}
+
+      <div class="lh-featured__buy">
+        <div class="lh-stepper" role="group" aria-label="Quantity">
+          <button type="button" data-quantity-step="-1" aria-label="Decrease quantity" disabled>&minus;</button>
+          <output data-quantity aria-live="polite">01</output>
+          <button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button>
+        </div>
+        <button
+          class="lh-button lh-button--dark lh-button--block"
+          type="submit"
+          data-add
+          data-label="{{ section.settings.add_label | escape }}"
+          data-sold-out="{{ section.settings.sold_out_label | escape }}"
+          {% unless variant.available %}disabled{% endunless %}
+        >
+          <span data-add-label>{% if variant.available %}{{ section.settings.add_label | escape }}{% else %}{{ section.settings.sold_out_label | escape }}{% endif %}</span>
+          {%- render 'loomhaus-icon', name: 'arrow' -%}
+        </button>
+      </div>
+      <p class="lh-error" role="alert" data-error hidden></p>
+
+      {%- comment -%} A cart permalink opens checkout with only this variant in it. {%- endcomment -%}
+      <a
+        class="lh-button lh-button--outline lh-button--block"
+        data-buy-now
+        data-base="{{ routes.cart_url }}"
+        {% if variant.available %}href="{{ routes.cart_url }}/{{ variant.id }}:1"{% else %}aria-disabled="true"{% endif %}
+      >{{ section.settings.buy_label | escape }}</a>
+
+      {%- if offers != blank -%}
+        <ul class="lh-offers">
+          {%- for offer in offers -%}
+            {%- assign offer_percent = 100 | minus: offer.discount_percentage.value -%}
+            {%- assign offer_price = variant.price | times: offer_percent | divided_by: 100.0 | round -%}
+            <li class="lh-offer">
+              {%- render 'loomhaus-icon', name: 'percent' -%}
+              <div>
+                <p>{{ section.settings.offer_label | escape }} <span data-offer-price>{% render 'loomhaus-price', price: offer_price %}</span></p>
+                <small>{{ offer.description | escape }}</small>
+              </div>
+              <button type="button" data-copy="{{ offer.code | escape }}" aria-label="Copy code {{ offer.code | escape }}">
+                {%- render 'loomhaus-icon', name: 'copy' -%}
+                <span class="lh-offer__copied" aria-hidden="true">{{ section.settings.copied_label | escape }}</span>
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <p class="lh-visually-hidden" role="status" data-copy-status></p>
+      {%- endif -%}
+    </form>
+    {%- render 'loomhaus-variant-data', product: product, offers: offers -%}
+  </loomhaus-product>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LH featured product",
+  "tag": "section",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product", "info": "Leave empty on the product page. Badge, rating, highlight, ribbons and offers come from the product's metafields." },
+    {
+      "type": "select",
+      "id": "photos",
+      "label": "Photos",
+      "options": [
+        { "value": "variants", "label": "One per colour" },
+        { "value": "all", "label": "All product photos" }
+      ],
+      "default": "variants"
+    },
+    { "type": "text", "id": "start_size", "label": "Size selected at first", "default": "M" },
+    { "type": "text", "id": "reviews_label", "label": "Text after the review count", "default": "Reviews" },
+    { "type": "text", "id": "save_label", "label": "Text before the saved percentage", "default": "Save" },
+    { "type": "text", "id": "select_label", "label": "Text before the size option name", "default": "Select" },
+    { "type": "text", "id": "tax_text", "label": "Text under the price", "default": "MRP inclusive of all taxes" },
+    { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" },
+    { "type": "text", "id": "buy_label", "label": "Buy now label", "default": "Buy it now" },
+    { "type": "text", "id": "offer_label", "label": "Text before the offer price", "default": "Get it for" },
+    { "type": "text", "id": "copied_label", "label": "Text after a code is copied", "default": "Copied" }
+  ],
+  "presets": [{ "name": "LH featured product" }]
+}
+{% endschema %}
