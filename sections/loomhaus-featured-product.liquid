@@ -129,7 +129,7 @@
               {%- render 'loomhaus-icon', name: 'star' -%}
               <span class="lh-visually-hidden">Rated</span>
               <strong>{{ rating.rating }}</strong>
-              {%- if rating_count != blank %} <span>({{ count_text }}+ Reviews)</span>{% endif -%}
+              {%- if rating_count != blank %} <span>({{ count_text }}+ {{ section.settings.reviews_label | escape }})</span>{% endif -%}
             </p>
           {%- endif -%}
         </div>
@@ -144,7 +144,7 @@
       <div class="lh-featured__prices" aria-live="polite">
         <span class="lh-featured__price" data-price>{% render 'loomhaus-price', price: variant.price %}</span>
         <s class="lh-featured__compare" data-compare {% if save_percent == 0 %}hidden{% endif %}>{% render 'loomhaus-price', price: variant.compare_at_price %}</s>
-        <span class="lh-featured__save" data-save {% if save_percent == 0 %}hidden{% endif %}>Save <span data-save-percent>{{ save_percent }}</span>%</span>
+        <span class="lh-featured__save" data-save {% if save_percent == 0 %}hidden{% endif %}>{{ section.settings.save_label | escape }} <span data-save-percent>{{ save_percent }}</span>%</span>
       </div>
       {%- if section.settings.tax_text != blank -%}
         <p class="lh-featured__tax">{{ section.settings.tax_text | escape }}</p>
@@ -193,7 +193,7 @@
         {%- unless option_name == 'color' or option_name == 'colour' -%}
           {%- assign option_index = option.position | minus: 1 -%}
           <fieldset class="lh-featured__sizes">
-            <legend class="lh-label">Select {{ option.name | escape }}</legend>
+            <legend class="lh-label">{{ section.settings.select_label | escape }} {{ option.name | escape }}</legend>
             {%- for value in option.values -%}
               <label class="lh-pill">
                 <input class="lh-visually-hidden" type="radio" name="{{ option.name | escape }}" value="{{ value.name | escape }}" data-option="{{ option.position }}" {% if value.name == variant.options[option_index] %}checked{% endif %}>
@@ -279,6 +279,9 @@
       "default": "variants"
     },
     { "type": "text", "id": "start_size", "label": "Size selected at first", "default": "M" },
+    { "type": "text", "id": "reviews_label", "label": "Text after the review count", "default": "Reviews" },
+    { "type": "text", "id": "save_label", "label": "Text before the saved percentage", "default": "Save" },
+    { "type": "text", "id": "select_label", "label": "Text before the size option name", "default": "Select" },
     { "type": "text", "id": "tax_text", "label": "Text under the price", "default": "MRP inclusive of all taxes" },
     { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to cart" },
     { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" },
