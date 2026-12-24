@@ -5,11 +5,11 @@
 .lh-grid__header {
   display: grid;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .lh-grid .lh-grid__eyebrow {
-  margin-bottom: 12px;
+  margin-bottom: 21px;
   color: var(--lh-olive);
   font: 12px/16px var(--lh-font-accent);
   letter-spacing: 0.08em;
@@ -49,8 +49,8 @@
   left: var(--x);
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -60,19 +60,24 @@
   transition: transform var(--lh-ease);
 }
 
+.lh-tile__hotspot .lh-icon {
+  width: 11px;
+  height: 11px;
+}
+
 .lh-tile__label {
   position: absolute;
-  bottom: 10px;
-  left: 10px;
+  bottom: 9px;
+  left: 8px;
   display: flex;
   flex-direction: column;
-  max-width: calc(100% - 20px);
+  max-width: calc(100% - 16px);
   padding: 5px 10px;
   border-radius: 12px;
   background: var(--lh-white);
   font-size: 11px;
   font-weight: 500;
-  line-height: 15px;
+  line-height: 14px;
 }
 
 @media (hover: hover) {
@@ -94,6 +99,16 @@
   .lh-tile {
     aspect-ratio: 400 / 480;
     border-radius: 20px;
+  }
+
+  .lh-tile__hotspot {
+    width: 32px;
+    height: 32px;
+  }
+
+  .lh-tile__hotspot .lh-icon {
+    width: 14px;
+    height: 14px;
   }
 }
 
@@ -117,6 +132,7 @@
     padding: 0 14px;
     border-radius: 99px;
     font-size: 13px;
+    line-height: 15px;
     white-space: nowrap;
   }
 
@@ -127,6 +143,7 @@
   }
 
   .lh-grid .lh-grid__eyebrow {
+    margin-bottom: 12px;
     font-size: 14px;
   }
 

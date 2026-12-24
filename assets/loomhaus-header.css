@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  min-height: 36px;
+  min-height: 33px;
   padding: 6px var(--lh-gutter);
   background: var(--lh-ink);
   color: var(--lh-white);
@@ -35,12 +35,13 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  min-height: 64px;
+  min-height: 58px;
 }
 
 .lh-header__logo {
   justify-self: start;
-  font: 700 26px/1 var(--lh-font-heading);
+  font: 700 24px/1 var(--lh-font-heading);
+  letter-spacing: 0.01em;
   }
 
 .lh-header__logo-image {
@@ -85,6 +86,7 @@
 @media (min-width: 990px) {
   .lh-announcement {
     gap: 40px;
+    min-height: 36px;
     font-size: 13px;
   }
 

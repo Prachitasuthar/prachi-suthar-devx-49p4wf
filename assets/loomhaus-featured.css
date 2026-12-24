@@ -65,7 +65,7 @@ body:has(.lh-featured[data-update-url]) {
 
 .lh-gallery__thumbs {
   position: relative;
-  display: none;
+  display: flex;
   gap: 12px;
   margin-top: 16px;
   overflow-x: auto;
@@ -392,6 +392,192 @@ body:has(.lh-featured[data-update-url]) {
   visibility: hidden;
 }
 
+/* Phones: smaller text, tighter spacing, and dots in place of arrows and thumbnails. */
+@media (max-width: 749px) {
+  .lh-featured {
+    gap: 17px;
+    padding-top: 40px;
+  }
+
+  .lh-gallery__main {
+    border-radius: 16px;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .lh-gallery .lh-gallery__arrow {
+    display: none;
+  }
+
+  .lh-gallery__thumbs {
+    display: flex;
+    gap: 6px;
+    margin-top: 18px;
+    overflow: visible;
+  }
+
+  .lh-gallery__thumbs button {
+    position: relative;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    overflow: visible;
+    border-radius: 50%;
+    background: var(--lh-line);
+  }
+
+  /* A taller tap area, without overlapping the next dot. */
+  .lh-gallery__thumbs button::after {
+    content: '';
+    position: absolute;
+    inset: -14px -3px;
+  }
+
+  .lh-gallery__thumbs button[aria-current] {
+    width: 18px;
+    border: 0;
+    background: var(--lh-ink);
+  }
+
+  .lh-gallery__thumbs button:only-child,
+  .lh-gallery__thumbs img,
+  .lh-featured:not([data-update-url]) .lh-featured__tax {
+    display: none;
+  }
+
+  .lh-featured__badge {
+    height: 22px;
+    padding: 0 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .lh-featured__rating {
+    gap: 3px;
+    color: inherit;
+    font-size: 13px;
+  }
+
+  .lh-featured__rating .lh-icon {
+    margin-right: 2px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .lh-featured__top + .lh-featured__title {
+    margin-top: 20px;
+  }
+
+  .lh-featured__prices {
+    column-gap: 12px;
+    margin-top: 18px;
+  }
+
+  .lh-featured__price {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .lh-featured__compare {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  .lh-featured__save {
+    margin-top: 0;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 19px;
+    letter-spacing: 0;
+  }
+
+  .lh-featured__highlight {
+    gap: 13px;
+    margin-top: 18px;
+    padding: 12px 15px 13px;
+  }
+
+  .lh-featured__check {
+    width: 26px;
+    height: 26px;
+  }
+
+  .lh-featured__highlight p {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .lh-featured__highlight small {
+    font-size: 12px;
+    line-height: 15px;
+  }
+
+  .lh-featured .lh-label {
+    letter-spacing: 0;
+  }
+
+  .lh-featured__colors {
+    margin-top: 15px;
+  }
+
+  .lh-featured__colors .lh-label {
+    margin-bottom: 7px;
+  }
+
+  .lh-featured__sizes {
+    grid-template-columns: repeat(4, minmax(0, 78px));
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .lh-featured__sizes .lh-label {
+    margin-bottom: 27px;
+  }
+
+  .lh-pill__text {
+    height: 42px;
+    font-size: 15px;
+  }
+
+  .lh-pill__ribbon {
+    padding: 0 5px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+
+  .lh-featured__buy {
+    gap: 16px;
+    margin: 18px 0;
+  }
+
+  .lh-featured .lh-stepper {
+    font-size: 16px;
+  }
+
+  .lh-featured .lh-button--outline {
+    height: 48px;
+  }
+
+  .lh-offers {
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .lh-offer {
+    min-height: 56px;
+    padding: 8px 15px;
+  }
+
+  .lh-offer .lh-icon--percent {
+    width: 22px;
+    height: 22px;
+  }
+
+  .lh-offer p {
+    font-size: 15px;
+    line-height: 19px;
+  }
+}
+
 @media (hover: hover) {
   .lh-featured__color:hover input:not(:checked) + .lh-swatch {
     box-shadow: 0 0 0 3px var(--lh-page), 0 0 0 4.5px var(--lh-line);
@@ -407,10 +593,6 @@ body:has(.lh-featured[data-update-url]) {
 }
 
 @media (min-width: 750px) {
-  .lh-gallery__thumbs {
-    display: flex;
-  }
-
   .lh-featured__buy {
     gap: 17px;
   }

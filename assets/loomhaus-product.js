@@ -13,6 +13,7 @@ class LoomhausProduct extends HTMLElement {
     window.addEventListener('pageshow', this.#onPageShow);
     this.#updateAvailability();
     this.#preloadMedia();
+    this.#listenForSwipe();
   }
 
   disconnectedCallback() {
@@ -32,6 +33,21 @@ class LoomhausProduct extends HTMLElement {
       for (const image of this.querySelectorAll('[data-media] img')) image.loading = 'eager';
     });
     this.mediaObserver.observe(this);
+  }
+
+  /** Phones show dots instead of arrows, so a sideways swipe changes the photo too. */
+  #listenForSwipe() {
+    const gallery = this.querySelector('.lh-gallery__main');
+    if (!gallery) return;
+    let start = null;
+    gallery.addEventListener('touchstart', ({ touches }) => (start = touches.length === 1 ? touches[0] : null), { passive: true });
+    gallery.addEventListener('touchend', ({ changedTouches: [end] }) => {
+      if (!start) return;
+      const x = end.clientX - start.clientX;
+      const y = end.clientY - start.clientY;
+      start = null;
+      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) this.#slide(x < 0 ? 1 : -1);
+    });
   }
 
   /** Chosen values in option order. A dropdown that is still empty gives "". */
