@@ -170,6 +170,65 @@
   color: var(--lh-ink);
 }
 
+/*
+ * The open list is drawn by the page, so it has our style and the field's width.
+ * Browsers without base-select keep their own list, which works the same.
+ */
+@supports (appearance: base-select) {
+  .lh-quick__select select,
+  .lh-quick__select ::picker(select) {
+    appearance: base-select;
+  }
+
+  .lh-quick__select select {
+    display: flex;
+    align-items: center;
+  }
+
+  .lh-quick__select select::picker-icon,
+  .lh-quick__select option::checkmark {
+    display: none;
+  }
+
+  .lh-quick__select ::picker(select) {
+    box-sizing: border-box;
+    width: anchor-size(width);
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid var(--lh-ink);
+    border-radius: 8px;
+    background: var(--lh-white);
+  }
+
+  .lh-quick__select option {
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .lh-quick__select option:is(:hover, :focus-visible) {
+    outline: 0;
+    background: var(--lh-sand);
+  }
+
+  .lh-quick__select option:checked {
+    background: var(--lh-ink);
+    color: var(--lh-white);
+  }
+
+  .lh-quick__select option[value='']:checked {
+    background: none;
+    color: var(--lh-muted);
+  }
+
+  .lh-quick__select option:disabled {
+    background: none;
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
 .lh-quick__select .lh-icon {
   position: absolute;
   top: 50%;
