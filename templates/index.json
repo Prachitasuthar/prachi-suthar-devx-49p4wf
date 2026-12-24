@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -92,7 +101,7 @@
           "type": "tile",
           "settings": {
             "product": "ocean-blue-shirt",
-            "x": 50,
+            "x": 46,
             "y": 36
           }
         },
@@ -100,8 +109,8 @@
           "type": "tile",
           "settings": {
             "product": "olive-green-jacket",
-            "x": 50,
-            "y": 36
+            "x": 60,
+            "y": 66
           }
         },
         "tile_3": {
@@ -155,7 +164,17 @@
       "type": "loomhaus-featured-product",
       "settings": {
         "product": "classic-varsity-top",
-        "start_size": "M"
+        "photos": "variants",
+        "start_size": "M",
+        "reviews_label": "Reviews",
+        "save_label": "Save",
+        "select_label": "Select",
+        "tax_text": "MRP inclusive of all taxes",
+        "add_label": "Add to cart",
+        "sold_out_label": "Sold out",
+        "buy_label": "Buy it now",
+        "offer_label": "Get it for",
+        "copied_label": "Copied"
       }
     }
   },
