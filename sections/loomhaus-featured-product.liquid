@@ -211,7 +211,7 @@
 
       <div class="lh-featured__buy">
         <div class="lh-stepper" role="group" aria-label="Quantity">
-          <button type="button" data-quantity-step="-1" aria-label="Decrease quantity">&minus;</button>
+          <button type="button" data-quantity-step="-1" aria-label="Decrease quantity" disabled>&minus;</button>
           <output data-quantity aria-live="polite">01</output>
           <button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button>
         </div>
@@ -250,7 +250,7 @@
               </div>
               <button type="button" data-copy="{{ offer.code | escape }}" aria-label="Copy code {{ offer.code | escape }}">
                 {%- render 'loomhaus-icon', name: 'copy' -%}
-                {%- render 'loomhaus-icon', name: 'check' -%}
+                <span class="lh-offer__copied" aria-hidden="true">{{ section.settings.copied_label | escape }}</span>
               </button>
             </li>
           {%- endfor -%}
@@ -283,7 +283,8 @@
     { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to cart" },
     { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" },
     { "type": "text", "id": "buy_label", "label": "Buy now label", "default": "Buy it now" },
-    { "type": "text", "id": "offer_label", "label": "Text before the offer price", "default": "Get it for" }
+    { "type": "text", "id": "offer_label", "label": "Text before the offer price", "default": "Get it for" },
+    { "type": "text", "id": "copied_label", "label": "Text after a code is copied", "default": "Copied" }
   ],
   "presets": [{ "name": "LH featured product" }]
 }

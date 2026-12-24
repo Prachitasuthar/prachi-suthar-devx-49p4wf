@@ -140,7 +140,7 @@ body:has(.lh-hero, .lh-featured) {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background-color var(--lh-ease), color var(--lh-ease), transform var(--lh-ease), box-shadow var(--lh-ease);
+  transition: background-color var(--lh-ease), color var(--lh-ease), transform var(--lh-ease);
 }
 
 .lh-button--pill {
@@ -170,18 +170,18 @@ body:has(.lh-hero, .lh-featured) {
 
 .lh-button:disabled,
 .lh-button[aria-disabled] {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 @media (hover: hover) {
-  .lh-button:not(:disabled):hover .lh-icon--arrow {
-    transform: translateX(6px);
+  [class^='lh-'] .lh-button--dark:not(:disabled):hover {
+    background: var(--lh-olive);
+    transform: translateY(-3px);
   }
 
-  .lh-button--lift:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgb(41 42 38 / 20%);
+  .lh-button--dark:not(:disabled):hover .lh-icon--arrow {
+    transform: translateX(6px);
   }
 
   .lh-button--light:hover {
@@ -248,7 +248,7 @@ body:has(.lh-hero, .lh-featured) {
 }
 
 .lh-stepper button:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 

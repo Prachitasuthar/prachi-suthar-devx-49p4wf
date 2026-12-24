@@ -27,7 +27,7 @@
         <div class="lh-hero__text">{{ section.settings.text }}</div>
       {%- endif -%}
       {%- if section.settings.button_label != blank -%}
-        <a class="lh-button lh-button--dark lh-button--pill lh-button--lift" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+        <a class="lh-button lh-button--dark lh-button--pill" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
           {{ section.settings.button_label | escape }}
           {%- render 'loomhaus-icon', name: 'arrow' -%}
         </a>

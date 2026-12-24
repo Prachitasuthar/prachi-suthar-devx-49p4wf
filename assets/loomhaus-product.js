@@ -121,6 +121,8 @@ class LoomhausProduct extends HTMLElement {
       );
       if (control.matches('option')) control.disabled = !canBuy;
       else control.parentElement.classList.toggle('is-sold-out', !canBuy);
+      // Sold out sizes cannot be clicked. Colours can, or a shopper could get stuck on one.
+      if (control.closest('.lh-pill')) control.disabled = !canBuy;
     }
 
     const buyNow = this.querySelector('[data-buy-now]');
@@ -168,6 +170,7 @@ class LoomhausProduct extends HTMLElement {
 
   #setQuantity(quantity) {
     this.quantity = Math.max(1, quantity);
+    this.querySelector('[data-quantity-step="-1"]').disabled = this.quantity === 1;
     this.#setText('[data-quantity]', String(this.quantity).padStart(2, '0'));
     this.#updateAvailability();
   }

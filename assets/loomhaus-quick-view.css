@@ -128,8 +128,10 @@
   height: 16px;
 }
 
-.lh-quick__color:hover {
-  border-color: var(--lh-olive);
+@media (hover: hover) {
+  .lh-quick__color:hover {
+    border-color: var(--lh-ink);
+  }
 }
 
 .lh-quick__color:has(:checked) {

@@ -55,8 +55,9 @@
   border: 0;
   border-radius: 50%;
   background: var(--lh-white);
+  box-shadow: 0 4px 12px rgb(41 42 38 / 18%);
   transform: translate(-50%, -50%);
-  transition: background-color var(--lh-ease), color var(--lh-ease), transform var(--lh-ease);
+  transition: transform var(--lh-ease);
 }
 
 .lh-tile__label {
@@ -80,9 +81,7 @@
   }
 
   .lh-tile__hotspot:hover {
-    background: var(--lh-ink);
-    color: var(--lh-white);
-    transform: translate(-50%, -50%) scale(1.1);
+    transform: translate(-50%, -50%) scale(1.25);
   }
 }
 

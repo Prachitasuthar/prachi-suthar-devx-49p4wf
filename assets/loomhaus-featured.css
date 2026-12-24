@@ -252,10 +252,6 @@ body:has(.lh-featured[data-update-url]) {
   transition: box-shadow var(--lh-ease);
 }
 
-.lh-featured__color:hover .lh-swatch {
-  box-shadow: 0 0 0 3px var(--lh-page), 0 0 0 4.5px var(--lh-line);
-}
-
 .lh-featured__color input:checked + .lh-swatch {
   box-shadow: 0 0 0 3px var(--lh-page), 0 0 0 4.5px var(--lh-ink);
 }
@@ -284,11 +280,7 @@ body:has(.lh-featured[data-update-url]) {
   background: var(--lh-sand);
   font-size: 17px;
   font-weight: 500;
-  transition: background-color var(--lh-ease), color var(--lh-ease);
-}
-
-.lh-pill:hover .lh-pill__text {
-  background: var(--lh-line);
+  transition: background-color var(--lh-ease), color var(--lh-ease), box-shadow var(--lh-ease);
 }
 
 .lh-pill input:checked + .lh-pill__text {
@@ -302,8 +294,8 @@ body:has(.lh-featured[data-update-url]) {
   opacity: 0.45;
 }
 
-.lh-pill.is-sold-out .lh-pill__text {
-  text-decoration: line-through;
+.lh-pill.is-sold-out {
+  cursor: not-allowed;
 }
 
 .lh-pill__ribbon {
@@ -382,16 +374,33 @@ body:has(.lh-featured[data-update-url]) {
   background: none;
 }
 
-.lh-offer button .lh-icon:last-child,
-.lh-offer .is-copied .lh-icon:first-child {
-  display: none;
+/* "Copied" lies over the icon's place, so the card keeps its size. */
+.lh-offer__copied {
+  position: absolute;
+  right: 0;
+  color: var(--lh-olive);
+  font-size: 12px;
+  font-weight: 500;
+  visibility: hidden;
 }
 
-.lh-offer .is-copied .lh-icon:last-child {
-  display: block;
+.lh-offer .is-copied .lh-offer__copied {
+  visibility: visible;
+}
+
+.lh-offer .is-copied .lh-icon {
+  visibility: hidden;
 }
 
 @media (hover: hover) {
+  .lh-featured__color:hover input:not(:checked) + .lh-swatch {
+    box-shadow: 0 0 0 3px var(--lh-page), 0 0 0 4.5px var(--lh-line);
+  }
+
+  .lh-pill:not(.is-sold-out):hover .lh-pill__text {
+    box-shadow: inset 0 0 0 1.5px var(--lh-ink);
+  }
+
   .lh-gallery .lh-gallery__arrow:hover {
     background: var(--lh-ink);
   }
@@ -407,7 +416,8 @@ body:has(.lh-featured[data-update-url]) {
   }
 
   .lh-offers {
-    grid-template-columns: 1fr 1fr;
+    /* Side by side only while the text fits on one line. */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 16px;
   }
 }

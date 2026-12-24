@@ -142,9 +142,11 @@
   font-size: 13px;
 }
 
-.lh-cart .lh-line__remove:hover {
-  color: var(--lh-ink);
-  text-decoration: underline;
+@media (hover: hover) {
+  .lh-cart .lh-line__remove:hover {
+    color: var(--lh-ink);
+    text-decoration: underline;
+  }
 }
 
 .lh-line__price {
