@@ -32,7 +32,7 @@ This data is edited in the Shopify admin: products, Content > Metaobjects, and C
 - **Auto-add rule:** product, colour and size are in Theme settings > Loomhaus cart rule. The added line has a hidden `_auto_added` property, so it is never confused with the same product added by the shopper. It leaves the cart with the last matching item.
 - **Quick view:** `/products/<handle>?section_id=loomhaus-quick-view` returns the product's popup content.
 - **First variant:** `loomhaus-start-variant` picks the variant shown first, so the photo fits the name: a colour in the title (Floral **White** Top) wins. The banner takes its photo, name, colour and price from one product.
-- **Gallery:** the featured product shows one photo per colour. The section's "Photos" setting can show every photo instead.
+- **Gallery:** the featured product shows every product photo. The section's "Photos" setting can show one photo per colour instead.
 - **Variants:** Liquid prints a JSON list with prices, save percentage and offer prices already worked out. The script only swaps text.
 
 ## Setup scripts
