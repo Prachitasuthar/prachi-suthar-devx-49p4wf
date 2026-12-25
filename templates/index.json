@@ -164,7 +164,7 @@
       "type": "loomhaus-featured-product",
       "settings": {
         "product": "classic-varsity-top",
-        "photos": "variants",
+        "photos": "all",
         "start_size": "M",
         "reviews_label": "Reviews",
         "save_label": "Save",

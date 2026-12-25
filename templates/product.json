@@ -12,6 +12,7 @@
     "main": {
       "type": "loomhaus-featured-product",
       "settings": {
+        "photos": "all",
         "start_size": "M"
       }
     },
